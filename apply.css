@@ -520,23 +520,22 @@ textarea:-webkit-autofill {
     color: rgba(242, 236, 224, 0.72);
 }
 
-/* Four cards, two up where there is room for it and one column on a phone. */
+/* Compact vertical list of role choices. */
 .choose-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: clamp(12px, 2.4vmin, 18px);
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .choose-card {
-    display: grid;
-    gap: 0.4em;
-    align-content: start;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
     width: 100%;
-    height: 100%;
-    padding: clamp(16px, 2.6vmin, 22px);
+    padding: clamp(14px, 2.2vmin, 18px) clamp(16px, 2.6vmin, 22px);
     border: 1px solid rgba(242, 236, 224, 0.22);
     border-radius: 12px;
     background: rgba(3, 12, 32, 0.45);
@@ -547,11 +546,24 @@ textarea:-webkit-autofill {
     transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
 }
 
+.choose-card::after {
+    content: "→";
+    font-size: 1.15em;
+    color: rgba(215, 255, 250, 0.45);
+    transition: transform 140ms ease, color 140ms ease;
+}
+
 .choose-card:hover,
 .choose-card:focus-visible {
-    border-color: rgba(215, 255, 250, 0.55);
-    background: rgba(3, 12, 32, 0.62);
-    transform: translateY(-2px);
+    border-color: rgba(122, 226, 208, 0.65);
+    background: rgba(122, 226, 208, 0.08);
+    transform: translateY(-1px);
+}
+
+.choose-card:hover::after,
+.choose-card:focus-visible::after {
+    color: #7ae2d0;
+    transform: translateX(3px);
 }
 
 .choose-card:focus-visible {
@@ -560,14 +572,8 @@ textarea:-webkit-autofill {
 }
 
 .choose-name {
-    font-size: clamp(17px, 2.9vmin, 21px);
+    font-size: clamp(17px, 2.6vmin, 20px);
     letter-spacing: 0.02em;
-}
-
-.choose-note {
-    font-size: clamp(13px, 2.1vmin, 15px);
-    line-height: 1.45;
-    color: rgba(242, 236, 224, 0.7);
 }
 
 /* The head of the chosen form: a way back, then what this form is for. */
@@ -580,7 +586,7 @@ textarea:-webkit-autofill {
 
 .form-head h2 {
     margin: 0;
-    font-size: clamp(21px, 3.8vmin, 30px);
+    font-size: clamp(26px, 5.2vmin, 40px);
     line-height: 1.15;
     font-weight: normal;
 }
@@ -698,12 +704,15 @@ textarea:-webkit-autofill {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .choose-card {
+    .choose-card,
+    .choose-card::after {
         transition: none;
     }
 
     .choose-card:hover,
-    .choose-card:focus-visible {
+    .choose-card:focus-visible,
+    .choose-card:hover::after,
+    .choose-card:focus-visible::after {
         transform: none;
     }
 }

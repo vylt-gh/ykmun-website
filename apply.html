@@ -56,11 +56,6 @@
 
     <header class="head" id="head">
         <h1><u data-en="Application" data-tr="Başvuru"><i>Application</i></u></h1>
-        <p class="hint" id="head-hint"
-           data-en="Five ways to apply. Pick the one that describes you."
-           data-tr="Beş başvuru yolu. Size uygun olanı seçin.">
-            Five ways to apply. Pick the one that describes you.
-        </p>
     </header>
 
     <!-- Step one: what are you applying as? -->
@@ -72,53 +67,26 @@
             <li>
                 <button type="button" class="choose-card" data-role="delegate">
                     <span class="choose-name" data-en="Delegate" data-tr="Delege">Delegate</span>
-                    <span class="choose-note"
-                          data-en="Applying on your own, for a seat on a committee."
-                          data-tr="Bireysel başvuru, komite üyeliği için.">
-                        Applying on your own, for a seat on a committee.
-                    </span>
                 </button>
             </li>
             <li>
                 <button type="button" class="choose-card" data-role="admin">
                     <span class="choose-name" data-en="Admin team" data-tr="Admin ekibi">Admin team</span>
-                    <span class="choose-note"
-                          data-en="Applying to the admin team, which runs the conference behind the scenes."
-                          data-tr="Konferansın perde arkasını yöneten admin ekibine başvuru.">
-                        Applying to the admin team, which runs the conference
-                        behind the scenes.
-                    </span>
                 </button>
             </li>
             <li>
                 <button type="button" class="choose-card" data-role="press">
                     <span class="choose-name" data-en="Press team" data-tr="Basın ekibi">Press team</span>
-                    <span class="choose-note"
-                          data-en="Applying to the press team, which covers the conference."
-                          data-tr="Konferansı belgeleyen ve kayıt altına alan basın ekibine başvuru.">
-                        Applying to the press team, which covers the conference.
-                    </span>
                 </button>
             </li>
             <li>
                 <button type="button" class="choose-card" data-role="trainee">
                     <span class="choose-name" data-en="Trainee" data-tr="Trainee">Trainee</span>
-                    <span class="choose-note"
-                          data-en="Applying to the academic trainee team."
-                          data-tr="Akademik trainee ekibine başvuru.">
-                        Applying to the academic trainee team.
-                    </span>
                 </button>
             </li>
             <li>
                 <button type="button" class="choose-card" data-role="group">
                     <span class="choose-name" data-en="School or organisation" data-tr="Okul veya organizasyon">School or organisation</span>
-                    <span class="choose-note"
-                          data-en="Bringing a group. Each delegate still applies individually."
-                          data-tr="Grup kaydı. Her delege ayrıca bireysel başvurur.">
-                        Bringing a group. Each delegate still applies
-                        individually.
-                    </span>
                 </button>
             </li>
         </ul>
@@ -128,8 +96,8 @@
     <section id="panel" hidden>
 
         <header class="form-head">
-            <button type="button" class="back" id="back" data-en="Something else" data-tr="Geri dön">Something else</button>
             <h2 id="form-title">Delegate application</h2>
+            <button type="button" class="back" id="back" data-en="Something else" data-tr="Geri dön">Something else</button>
             <p class="hint" id="form-note"></p>
         </header>
 
@@ -147,14 +115,7 @@
 
             <div class="row" id="row-birth-date" hidden>
                 <label for="f-birth-date" data-en="Date of birth" data-tr="Doğum tarihi">Date of birth <span class="req" aria-hidden="true">*</span></label>
-                <input type="text" id="f-birth-date" name="birth_date" inputmode="numeric"
-                       autocomplete="bday" placeholder="15.05.2009" maxlength="10"
-                       aria-describedby="hint-birth-date">
-                <p class="hint" id="hint-birth-date"
-                   data-en="Format: DD.MM.YYYY (e.g. 15.05.2009)"
-                   data-tr="Biçim: GG.AA.YYYY (ör. 15.05.2009)">
-                    Format: DD.MM.YYYY (e.g. 15.05.2009)
-                </p>
+                <input type="date" id="f-birth-date" name="birth_date" autocomplete="bday">
                 <p class="err" data-err-for="f-birth-date" role="alert"></p>
             </div>
 
@@ -211,7 +172,6 @@
 
             <fieldset class="row prefs" id="prefs">
                 <legend data-en="Preferred Committees" data-tr="Komite Tercihleri">Preferred Committees</legend>
-                <p class="hint">Choose up to three. The order indicates your priority.</p>
                 <div class="pref-grid">
                     <label for="f-committee-1" data-en="1st choice" data-tr="1. Tercih">1st choice</label>
                     <!-- Options injected from COMMITTEES in apply.js -->
@@ -235,7 +195,6 @@
                 <label for="f-camera" data-en="Camera model" data-tr="Kamera modeli">Camera model</label>
                 <input type="text" id="f-camera" name="camera_model" autocomplete="off"
                        maxlength="120">
-                <p class="hint">What model of camera do you use?</p>
                 <p class="err" data-err-for="f-camera" role="alert"></p>
             </div>
 

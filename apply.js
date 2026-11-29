@@ -15,10 +15,7 @@
         delegate: {
             key: 'delegate',
             title: { en: 'Delegate application', tr: 'Delege başvurusu' },
-            note: {
-                en: 'Choose up to three committees. The order is your priority.',
-                tr: 'En fazla üç komite seçin. Sıralama önceliğinizdir.'
-            },
+            note: null,
             button: { en: 'Apply', tr: 'Başvur' },
             type: 'delegate',
             committees: true,
@@ -30,10 +27,7 @@
         admin: {
             key: 'admin',
             title: { en: 'Admin team application', tr: 'Admin ekibi başvurusu' },
-            note: {
-                en: 'The admin team runs the conference behind the scenes.',
-                tr: 'Admin ekibi konferansın perde arkasını yönetir.'
-            },
+            note: null,
             button: { en: 'Apply', tr: 'Başvur' },
             type: 'admin',
             committees: false,
@@ -45,10 +39,7 @@
         press: {
             key: 'press',
             title: { en: 'Press team application', tr: 'Basın ekibi başvurusu' },
-            note: {
-                en: 'The press team covers the conference.',
-                tr: 'Basın ekibi konferansı belgeler ve kayıt altına alır.'
-            },
+            note: null,
             button: { en: 'Apply', tr: 'Başvur' },
             type: 'press',
             committees: false,
@@ -60,10 +51,7 @@
         trainee: {
             key: 'trainee',
             title: { en: 'Trainee application', tr: 'Trainee başvurusu' },
-            note: {
-                en: 'Applying to the academic trainee team. Answer the scenarios below.',
-                tr: 'Akademik trainee ekibine başvuru. Aşağıdaki senaryoları yanıtlayın.'
-            },
+            note: null,
             button: { en: 'Apply', tr: 'Başvur' },
             type: 'trainee',
             committees: false,
@@ -75,10 +63,7 @@
         group: {
             key: 'group',
             title: { en: 'Delegation registration', tr: 'Delegasyon kaydı' },
-            note: {
-                en: 'For a school or organisation bringing a group. Each delegate still applies individually.',
-                tr: 'Grup getiren okul veya organizasyon için. Her delege ayrıca bireysel başvurur.'
-            },
+            note: null,
             button: { en: 'Submit', tr: 'Gönder' },
             type: null,
             committees: false,
@@ -102,7 +87,6 @@
     const chooseEl = document.getElementById('choose');
     const panelEl = document.getElementById('panel');
     const headEl = document.getElementById('head');
-    const headHint = document.getElementById('head-hint');
     const formTitle = document.getElementById('form-title');
     const formNote = document.getElementById('form-note');
     const backBtn = document.getElementById('back');
@@ -270,12 +254,9 @@
 
     function showChoice() {
         role = null;
+        headEl.hidden = false;
         panelEl.hidden = true;
         chooseEl.hidden = false;
-        headHint.hidden = false;
-        headHint.textContent = isTr()
-            ? 'Beş başvuru yolu. Size uygun olanı seçin.'
-            : 'Five ways to apply. Pick the one that describes you.';
 
         // Drop the role from the address so a reload lands on the first
         // screen rather than straight back into the form.
@@ -295,12 +276,15 @@
         if (!config) return;
 
         role = config;
+        headEl.hidden = true;
         chooseEl.hidden = true;
         panelEl.hidden = false;
 
         formTitle.textContent = t(config.title);
-        formNote.textContent = t(config.note);
-        headHint.hidden = true;
+        if (formNote) {
+            formNote.textContent = t(config.note);
+            formNote.hidden = !config.note;
+        }
 
         const isGroup = next === 'group';
         personForm.hidden = isGroup;
@@ -447,32 +431,8 @@
         return !firstBad;
     }
 
-    // Parses DD.MM.YYYY (also accepting /, -, or plain DDMMYYYY) and returns
-    // ISO YYYY-MM-DD for the Postgres `date` column, or null if invalid.
-    function parseTurkishDate(raw) {
-        const match = raw.match(/^(\d{2})[./-]?(\d{2})[./-]?(\d{4})$/);
-        if (!match) return null;
-        const day = Number(match[1]);
-        const month = Number(match[2]);
-        const year = Number(match[3]);
-        const maxYear = new Date().getFullYear();
-        if (year < 1920 || year > maxYear) return null;
-        const date = new Date(year, month - 1, day);
-        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-            return null;
-        }
-        return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
     // The checks that belong to the person form alone.
     function checkPerson(flag, markBad) {
-        const birthEl = document.getElementById('f-birth-date');
-        if (birthEl && !birthEl.closest('[hidden]') && birthEl.value.trim() && !parseTurkishDate(birthEl.value.trim())) {
-            flag('f-birth-date', isTr()
-                ? 'Geçerli bir tarih girin (GG.AA.YYYY).'
-                : 'Enter a valid date (DD.MM.YYYY).');
-        }
-
         // Only once a number has been typed; an empty field has no checksum.
         const tcEl = document.getElementById('f-tc');
         if (tcEl && tcEl.value.trim() && !isValidTC(tcEl.value.trim())) {
@@ -591,10 +551,6 @@
 
         const payload = collect(personForm, PERSON_FIELDS);
 
-        if (payload.birth_date) {
-            payload.birth_date = parseTurkishDate(payload.birth_date) || payload.birth_date;
-        }
-
         if (role && role.committees) {
             for (const [key, id] of Object.entries(COMMITTEE_FIELDS)) {
                 const el = document.getElementById(id);
@@ -636,13 +592,12 @@
     window.addEventListener('ykmun:lang', () => {
         if (role) {
             formTitle.textContent = t(role.title);
-            formNote.textContent = t(role.note);
+            if (formNote) {
+                formNote.textContent = t(role.note);
+                formNote.hidden = !role.note;
+            }
             personButton.textContent = t(role.button);
             groupButton.textContent = t(role.button);
-        } else if (headHint) {
-            headHint.textContent = isTr()
-                ? 'Beş başvuru yolu. Size uygun olanı seçin.'
-                : 'Five ways to apply. Pick the one that describes you.';
         }
     });
 

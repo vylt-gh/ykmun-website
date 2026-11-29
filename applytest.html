@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#011744">
+    <title>YKMUN - Apply (Test)</title>
+    <meta name="description" content="Apply to YKMUN as a delegate, to the admin or press team, or register a school group.">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="apply.css">
+    <link rel="stylesheet" href="applytest.css">
+    <link rel="stylesheet" href="nav.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"></div>
+
+<a class="emblem" href="/home" aria-label="YKMUN Home Page">
+    <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
+</a>
+
+<main class="page">
+
+    <header class="head" id="head">
+        <h1><u data-en="Application" data-tr="Başvuru"><i>Application</i></u></h1>
+    </header>
+
+    <!-- Step one: what are you applying as? -->
+    <section id="choose">
+        <h2 class="choose-heading"
+            data-en="What are you applying as?"
+            data-tr="Ne olarak başvuruyorsunuz?">What are you applying as?</h2>
+        <ul class="choose-grid">
+            <li>
+                <button type="button" class="choose-card" data-role="delegate">
+                    <span class="choose-name" data-en="Delegate" data-tr="Delege">Delegate</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="choose-card" data-role="admin">
+                    <span class="choose-name" data-en="Admin team" data-tr="Admin ekibi">Admin team</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="choose-card" data-role="press">
+                    <span class="choose-name" data-en="Press team" data-tr="Basın ekibi">Press team</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="choose-card" data-role="trainee">
+                    <span class="choose-name" data-en="Trainee" data-tr="Trainee">Trainee</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="choose-card" data-role="group">
+                    <span class="choose-name" data-en="School or organisation" data-tr="Okul veya organizasyon">School or organisation</span>
+                </button>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Step two: the form for the chosen one. -->
+    <section id="panel" hidden>
+
+        <header class="form-head">
+            <h2 id="form-title">Delegate application</h2>
+            <button type="button" class="back" id="back" data-en="Something else" data-tr="Geri dön">Something else</button>
+            <p class="hint" id="form-note"></p>
+        </header>
+
+        <form class="form" id="apply-form" novalidate>
+
+            <div class="row">
+                <label for="f-name" data-en="Full name" data-tr="Ad Soyad">Full name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-name" name="full_name" autocomplete="name"
+                       required minlength="2" maxlength="120">
+                <p class="err" data-err-for="f-name" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-birth-date" hidden>
+                <label for="f-birth-date" data-en="Date of birth" data-tr="Doğum tarihi">Date of birth <span class="req" aria-hidden="true">*</span></label>
+                <input type="date" id="f-birth-date" name="birth_date" autocomplete="bday">
+                <p class="err" data-err-for="f-birth-date" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-email" data-en="Email" data-tr="E-posta">Email <span class="req" aria-hidden="true">*</span></label>
+                <input type="email" id="f-email" name="email" autocomplete="email"
+                       required maxlength="200">
+                <p class="err" data-err-for="f-email" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-phone" data-en="Phone" data-tr="Telefon">Phone</label>
+                <input type="tel" id="f-phone" name="phone" autocomplete="tel"
+                       maxlength="40">
+                <p class="err" data-err-for="f-phone" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-tc" data-en="T.C. Identity Number" data-tr="T.C. Kimlik Numarası">T.C. Identity Number <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-tc" name="tc_number" inputmode="numeric"
+                       autocomplete="off" required maxlength="11" pattern="[0-9]*"
+                       aria-describedby="hint-tc">
+                <p class="hint" id="hint-tc">
+                    Required for the participation form signed before the conference.
+                    <a href="kvkk" target="_blank" rel="noopener">Privacy notice</a>
+                </p>
+                <p class="err" data-err-for="f-tc" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-gender" hidden>
+                <label for="f-gender" data-en="Gender" data-tr="Cinsiyet">Gender <span class="req" aria-hidden="true">*</span></label>
+                <select id="f-gender" name="gender">
+                    <option value="">—</option>
+                    <option value="female" data-en="Female" data-tr="Kadın">Female</option>
+                    <option value="male" data-en="Male" data-tr="Erkek">Male</option>
+                    <option value="unspecified" data-en="Prefer not to say" data-tr="Belirtmek istemiyorum">Prefer not to say</option>
+                </select>
+                <p class="err" data-err-for="f-gender" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-school" hidden>
+                <label for="f-school" data-en="School and grade" data-tr="Okul ve sınıf">School and grade <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-school" name="school_grade" autocomplete="organization"
+                       maxlength="160">
+                <p class="err" data-err-for="f-school" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-experience" hidden>
+                <label for="f-experience" data-en="MUN Experience" data-tr="MUN Deneyimi">MUN Experience</label>
+                <textarea id="f-experience" name="experience" rows="4"
+                          maxlength="2000"></textarea>
+                <p class="err" data-err-for="f-experience" role="alert"></p>
+            </div>
+
+            <fieldset class="row prefs" id="prefs">
+                <legend data-en="Preferred Committees" data-tr="Komite Tercihleri">Preferred Committees</legend>
+                <div class="pref-grid">
+                    <label for="f-committee-1" data-en="1st choice" data-tr="1. Tercih">1st choice</label>
+                    <select id="f-committee-1" name="committee_1">
+                        <option value="">—</option></select>
+
+                    <label for="f-committee-2" data-en="2nd choice" data-tr="2. Tercih">2nd choice</label>
+                    <select id="f-committee-2" name="committee_2">
+                        <option value="">—</option></select>
+
+                    <label for="f-committee-3" data-en="3rd choice" data-tr="3. Tercih">3rd choice</label>
+                    <select id="f-committee-3" name="committee_3">
+                        <option value="">—</option></select>
+                </div>
+                <p class="err" id="err-committees" role="alert"></p>
+            </fieldset>
+
+            <div class="row" id="row-camera" hidden>
+                <label for="f-camera" data-en="Camera model" data-tr="Kamera modeli">Camera model</label>
+                <input type="text" id="f-camera" name="camera_model" autocomplete="off"
+                       maxlength="120">
+                <p class="err" data-err-for="f-camera" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-motivation" hidden>
+                <label for="f-motivation" data-en="Motivation Letter" data-tr="Motivasyon Mektubu">Motivation Letter</label>
+                <textarea id="f-motivation" name="motivation" rows="5"
+                          maxlength="2000"></textarea>
+                <p class="err" data-err-for="f-motivation" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-notes" hidden>
+                <label for="f-notes" data-en="Anything else you would like to add" data-tr="Eklemek istedikleriniz">Anything else you would like to add</label>
+                <textarea id="f-notes" name="notes" rows="3"
+                          maxlength="2000"></textarea>
+                <p class="err" data-err-for="f-notes" role="alert"></p>
+            </div>
+
+            <div class="row trainee-list" id="row-trainee" hidden>
+                <div class="scenario-card">
+                    <div class="scenario-head">
+                        <span class="scenario-badge" data-en="Scenario 1" data-tr="Senaryo 1">Scenario 1</span>
+                    </div>
+                    <p class="scenario-prompt"
+                       data-en="The committee you were appointed to is a beginner-friendly one, so most of the delegates — even the allocations that are crucial to the debate — are first-timers with limited language skills. There are no motions at the moment and the delegates are also refusing to speak on the GSL. Your upper academy lets you make the decision on how to make the debate flow. What would you do?"
+                       data-tr="Atandığınız komite başlangıç seviyesinde; bu nedenle tartışma için kritik öneme sahip delegasyonlar dahil çoğu delege ilk kez katılıyor ve dil becerileri sınırlı. Şu anda hiçbir önerge (motion) yok ve delegeler GSL'de konuşmayı da reddediyor. Üst akademiniz tartışmanın akışını nasıl sağlayacağınıza karar vermeyi size bırakıyor. Ne yapardınız?">
+                        The committee you were appointed to is a beginner-friendly one, so most of the delegates — even the allocations that are crucial to the debate — are first-timers with limited language skills. There are no motions at the moment and the delegates are also refusing to speak on the GSL. Your upper academy lets you make the decision on how to make the debate flow. What would you do?
+                    </p>
+                    <label class="scenario-reply-label" for="f-trainee-q1">
+                        <span data-en="Your response" data-tr="Yanıtınız">Your response</span> <span class="req" aria-hidden="true">*</span>
+                    </label>
+                    <textarea id="f-trainee-q1" name="trainee_q1" rows="5" maxlength="3000"></textarea>
+                    <p class="err" data-err-for="f-trainee-q1" role="alert"></p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-head">
+                        <span class="scenario-badge" data-en="Scenario 2" data-tr="Senaryo 2">Scenario 2</span>
+                    </div>
+                    <p class="scenario-prompt"
+                       data-en="A delegate began to say hurtful things to another delegate. They claimed to be better and insisted that all of the other delegate's solutions were useless and wouldn't work with their country's resources and the current situation of their allocation. You saw this happen while the other members of the academy were on a break. The delegates shouted for a minute, and now they look ready to fight. You also heard many swear words and rude wishes. What would you do in this situation if your academy members were away and possibly out of your reach?"
+                       data-tr="Bir delege başka bir delegeye kırıcı sözler söylemeye başladı. Kendisinin daha iyi olduğunu iddia edip diğer delegenin tüm çözümlerinin işe yaramaz olduğunu, ülkesinin kaynakları ve mevcut durumuyla çalışmayacağını öne sürdü. Bunu diğer akademi üyeleri moladayken gördünüz. Delegeler bir dakika boyunca bağırdı ve şimdi kavga etmeye hazır görünüyorlar. Ayrıca birçok küfür ve kaba ifade duydunuz. Akademi üyeleriniz uzakta ve muhtemelen ulaşamayacağınız bir yerdeyken bu durumda ne yapardınız?">
+                        A delegate began to say hurtful things to another delegate. They claimed to be better and insisted that all of the other delegate's solutions were useless and wouldn't work with their country's resources and the current situation of their allocation. You saw this happen while the other members of the academy were on a break. The delegates shouted for a minute, and now they look ready to fight. You also heard many swear words and rude wishes. What would you do in this situation if your academy members were away and possibly out of your reach?
+                    </p>
+                    <label class="scenario-reply-label" for="f-trainee-q2">
+                        <span data-en="Your response" data-tr="Yanıtınız">Your response</span> <span class="req" aria-hidden="true">*</span>
+                    </label>
+                    <textarea id="f-trainee-q2" name="trainee_q2" rows="5" maxlength="3000"></textarea>
+                    <p class="err" data-err-for="f-trainee-q2" role="alert"></p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-head">
+                        <span class="scenario-badge" data-en="Scenario 3" data-tr="Senaryo 3">Scenario 3</span>
+                    </div>
+                    <p class="scenario-prompt"
+                       data-en="You are in the last few sessions of your committee and the ending document seems nowhere near done. You try to ask your upper academy members what to do and they can't give you a definitive answer. Your options seem to be limited and if you don't finish the document in a few hours, your committee will fail. What would you do?"
+                       data-tr="Komitenizin son birkaç oturumundasınız ve sonuç belgesi (ending document) bitmeye hiç yakın görünmüyor. Üst akademi üyelerinize ne yapacağınızı sormayı deniyorsunuz ancak kesin bir yanıt veremiyorlar. Seçenekleriniz sınırlı görünüyor ve belgeyi birkaç saat içinde bitiremezseniz komiteniz başarısız olacak. Ne yapardınız?">
+                        You are in the last few sessions of your committee and the ending document seems nowhere near done. You try to ask your upper academy members what to do and they can't give you a definitive answer. Your options seem to be limited and if you don't finish the document in a few hours, your committee will fail. What would you do?
+                    </p>
+                    <label class="scenario-reply-label" for="f-trainee-q3">
+                        <span data-en="Your response" data-tr="Yanıtınız">Your response</span> <span class="req" aria-hidden="true">*</span>
+                    </label>
+                    <textarea id="f-trainee-q3" name="trainee_q3" rows="5" maxlength="3000"></textarea>
+                    <p class="err" data-err-for="f-trainee-q3" role="alert"></p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-head">
+                        <span class="scenario-badge" data-en="Scenario 4" data-tr="Senaryo 4">Scenario 4</span>
+                        <span class="scenario-badge--crisis" data-en="Crisis only" data-tr="Yalnızca Kriz">Crisis only</span>
+                    </div>
+                    <p class="scenario-note"
+                       data-en="Note: Only answer this question if you chose a crisis conference."
+                       data-tr="Not: Bu soruyu yalnızca kriz konferansı seçtiyseniz yanıtlayın.">
+                        Note: Only answer this question if you chose a crisis conference.
+                    </p>
+                    <p class="scenario-prompt"
+                       data-en="You are Christopher A. Wray, Director of the Federal Bureau of Investigation (FBI). There have been numerous allegations raised by multiple classified intelligence and whistleblower reports from various federal agencies regarding the conduct of Deputy Attorney General Lisa O. Monaco. Their validity has not been verified as yet."
+                       data-tr="Federal Soruşturma Bürosu (FBI) Direktörü Christopher A. Wray'siniz. Çeşitli federal kurumlardan gelen çok sayıda gizli istihbarat ve ihbarcı raporuyla Başsavcı Yardımcısı Lisa O. Monaco'nun tutumuna yönelik çeşitli iddialar ortaya atılmıştır. Bu iddiaların doğruluğu henüz teyit edilmemiştir.">
+                        You are Christopher A. Wray, Director of the Federal Bureau of Investigation (FBI). There have been numerous allegations raised by multiple classified intelligence and whistleblower reports from various federal agencies regarding the conduct of Deputy Attorney General Lisa O. Monaco. Their validity has not been verified as yet.
+                    </p>
+                    <p class="scenario-prompt"
+                       data-en="Available resources for this purpose:"
+                       data-tr="Bu amaçla kullanabileceğiniz mevcut kaynaklar:">
+                        Available resources for this purpose:
+                    </p>
+                    <ul class="scenario-list">
+                        <li data-en="One FBI Counterintelligence Division comprising about 120 counterintelligence agents" data-tr="Yaklaşık 120 karşı istihbarat ajanından oluşan bir FBI Karşı İstihbarat Birimi">One FBI Counterintelligence Division comprising about 120 counterintelligence agents</li>
+                        <li data-en="45 Digital Forensics Specialists, 30 Financial Crimes Investigators, and 20 DOJ Legal Advisers" data-tr="45 Dijital Adli Bilişim Uzmanı, 30 Mali Suçlar Müfettişi ve 20 Adalet Bakanlığı Hukuk Danışmanı">45 Digital Forensics Specialists, 30 Financial Crimes Investigators, and 20 DOJ Legal Advisers</li>
+                        <li data-en="Access to all FBI field offices and the FBI Digital Forensics Laboratory" data-tr="Tüm FBI saha ofislerine ve FBI Dijital Adli Bilişim Laboratuvarına erişim">Access to all FBI field offices and the FBI Digital Forensics Laboratory</li>
+                        <li data-en="Ability to set up a Joint Counterintelligence Task Force and SCIF facilities for classified meetings" data-tr="Ortak Karşı İstihbarat Görev Gücü kurma yetkisi ve gizli toplantılar için SCIF tesisleri">Ability to set up a Joint Counterintelligence Task Force and SCIF facilities for classified meetings</li>
+                        <li data-en="Classified communication networks (JWICS and SIPRNet) and federal chain-of-custody evidence management" data-tr="Gizli iletişim ağları (JWICS ve SIPRNet) ve federal yasalara uygun delil zinciri yönetim sistemi">Classified communication networks (JWICS and SIPRNet) and federal chain-of-custody evidence management</li>
+                        <li data-en="Cooperation protocols with the DOJ and other federal intelligence agencies, with adequate budget and logistics" data-tr="Adalet Bakanlığı ve diğer federal istihbarat kurumlarıyla iş birliği protokolleri, yeterli bütçe ve lojistik">Cooperation protocols with the DOJ and other federal intelligence agencies, with adequate budget and logistics</li>
+                    </ul>
+                    <p class="scenario-prompt"
+                       data-en="Your task is not to prove guilt, but rather to carry out the investigation according to the law: review email records, official correspondence, and digital records (within legal limits), interview witnesses and relevant public officials, determine whether federal laws or internal agency rules have been violated, and finally either expand the case file if there is sufficient evidence to bring charges or close the case. Use the stated resources and authority alone to conduct this operation and write the directive."
+                       data-tr="Göreviniz suçluluğu kanıtlamak değil, soruşturmayı hukuka uygun şekilde yürütmektir: yasal sınırlar içinde e-posta kayıtlarını, resmi yazışmaları ve dijital kayıtları inceleyin; tanıklarla ve ilgili kamu görevlileriyle görüşün; federal yasaların veya kurum içi kuralların ihlal edilip edilmediğini belirleyin ve son olarak dava açmak için yeterli delil varsa dosyayı genişletin, yoksa kapatın. Bu operasyonu yürütmek için yalnızca yukarıda belirtilen kaynakları ve yetkiyi kullanarak direktifinizi yazın.">
+                        Your task is not to prove guilt, but rather to carry out the investigation according to the law: review email records, official correspondence, and digital records (within legal limits), interview witnesses and relevant public officials, determine whether federal laws or internal agency rules have been violated, and finally either expand the case file if there is sufficient evidence to bring charges or close the case. Use the stated resources and authority alone to conduct this operation and write the directive.
+                    </p>
+                    <label class="scenario-reply-label" for="f-trainee-q4">
+                        <span data-en="Your directive (optional)" data-tr="Direktifiniz (isteğe bağlı)">Your directive (optional)</span>
+                    </label>
+                    <textarea id="f-trainee-q4" name="trainee_q4" rows="6" maxlength="4000"></textarea>
+                    <p class="err" data-err-for="f-trainee-q4" role="alert"></p>
+                </div>
+            </div>
+
+            <!-- Photo upload + sticker editor -->
+            <div class="row photo-section" id="row-photo">
+                <label for="f-photo" data-en="Photo (optional)" data-tr="Fotoğraf (isteğe bağlı)">Photo (optional)</label>
+
+                <input type="file" id="f-photo" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <div class="photo-dropzone" id="photo-dropzone" tabindex="0" role="button">
+                    <span class="photo-dropzone-icon" aria-hidden="true">+</span>
+                    <span class="photo-dropzone-title" data-en="Upload a photo" data-tr="Fotoğraf yükle">Upload a photo</span>
+                </div>
+
+                <div class="photo-editor" id="photo-editor" hidden>
+                    <div class="photo-toolbar">
+                        <button type="button" class="photo-btn" id="photo-change-btn" data-en="Change photo" data-tr="Fotoğrafı değiştir">Change photo</button>
+                        <button type="button" class="photo-btn photo-btn--danger" id="photo-remove-btn" data-en="Remove" data-tr="Kaldır">Remove</button>
+                        <button type="button" class="photo-btn" id="sticker-clear-btn" hidden data-en="Clear stickers" data-tr="Çıkartmaları temizle">Clear stickers</button>
+                    </div>
+
+                    <div class="photo-stage-wrap">
+                        <canvas id="photo-canvas" class="photo-canvas" aria-label="Photo with stickers"></canvas>
+                    </div>
+
+                    <div class="sticker-inspector" id="sticker-inspector" hidden>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-size" data-en="Size" data-tr="Boyut">Size</label>
+                            <input type="range" id="sticker-size" min="0.4" max="2.5" step="0.05" value="1">
+                        </div>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-rotate" data-en="Rotate" data-tr="Döndür">Rotate</label>
+                            <input type="range" id="sticker-rotate" min="-180" max="180" step="1" value="0">
+                        </div>
+                        <div class="sticker-inspector-actions">
+                            <button type="button" class="photo-btn" id="sticker-front-btn" data-en="Bring forward" data-tr="Öne getir">Bring forward</button>
+                            <button type="button" class="photo-btn" id="sticker-back-btn" data-en="Send to back" data-tr="Arkaya gönder">Send to back</button>
+                            <button type="button" class="photo-btn photo-btn--danger" id="sticker-delete-btn" data-en="Delete sticker" data-tr="Çıkartmayı sil">Delete sticker</button>
+                        </div>
+                    </div>
+
+                    <div class="sticker-tray-wrap">
+                        <span class="sticker-tray-label" data-en="Stickers" data-tr="Çıkartmalar">Stickers</span>
+                        <div class="sticker-tray" id="sticker-tray" role="list"></div>
+                    </div>
+                </div>
+
+                <p class="err" data-err-for="f-photo" role="alert"></p>
+            </div>
+
+            <div class="row consent">
+                <input type="checkbox" id="f-consent" name="consent" required>
+                <label for="f-consent">
+                    I have read the
+                    <a href="kvkk" target="_blank" rel="noopener">privacy notice</a>
+                    and consent to my T.C. Identity Number being processed for the purpose
+                    of issuing the participation form.
+                </label>
+                <p class="err" data-err-for="f-consent" role="alert"></p>
+            </div>
+
+            <div class="actions">
+                <button class="submit" type="submit" id="submit-btn">Apply</button>
+                <p class="status" id="status-person" role="status" aria-live="polite"></p>
+            </div>
+
+        </form>
+
+        <form class="form" id="group-form" novalidate hidden>
+
+            <div class="row">
+                <label for="f-group-type" data-en="Group type" data-tr="Grup türü">Group type <span class="req" aria-hidden="true">*</span></label>
+                <select id="f-group-type" name="group_type" required>
+                    <option value="">—</option>
+                    <option>School</option>
+                    <option>University</option>
+                    <option>Organisation</option>
+                    <option>Other</option>
+                </select>
+                <p class="err" data-err-for="f-group-type" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-organisation" data-en="School or organisation" data-tr="Okul veya organizasyon">School or organisation <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-organisation" name="organisation"
+                       autocomplete="organization" required minlength="2" maxlength="160">
+                <p class="err" data-err-for="f-organisation" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-contact" data-en="Contact name" data-tr="İletişim kişisi">Contact name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-contact" name="contact_name"
+                       autocomplete="name" required minlength="2" maxlength="120">
+                <p class="hint">The head delegate or advisor we should write to.</p>
+                <p class="err" data-err-for="f-contact" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-group-email" data-en="Email" data-tr="E-posta">Email <span class="req" aria-hidden="true">*</span></label>
+                <input type="email" id="f-group-email" name="email"
+                       autocomplete="email" required maxlength="200">
+                <p class="err" data-err-for="f-group-email" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-headcount" data-en="Number of delegates" data-tr="Delege sayısı">Number of delegates <span class="req" aria-hidden="true">*</span></label>
+                <input type="number" id="f-headcount" name="headcount" inputmode="numeric"
+                       min="1" max="500" step="1" required aria-describedby="hint-headcount">
+                <p class="hint" id="hint-headcount">
+                    An estimate is fine. We confirm exact numbers closer to the conference.
+                </p>
+                <p class="err" data-err-for="f-headcount" role="alert"></p>
+            </div>
+
+            <p class="hint">
+                We use these details only to contact you about this delegation.
+                <a href="kvkk" target="_blank" rel="noopener">Privacy notice</a>.
+            </p>
+
+            <div class="actions">
+                <button class="submit" type="submit" id="submit-group-btn">Submit</button>
+                <p class="status" id="status-group" role="status" aria-live="polite"></p>
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
+
+        <h1 id="done-title">Application submitted</h1>
+
+        <p class="done-lead">
+            <span data-en="We'll be in touch at" data-tr="Sizinle şu adresten iletişime geçeceğiz:">We'll be in touch at</span>
+            <span class="done-email" id="done-email">the address you gave us</span>.
+        </p>
+
+        <div class="done-photo-wrap" id="done-photo-wrap" hidden>
+            <img id="done-photo-img" class="done-photo-img" alt="Your submitted photo with stickers">
+            <a id="done-photo-download" class="photo-btn" download="ykmun-photo.jpg" data-en="Download photo" data-tr="Fotoğrafı indir">Download photo</a>
+        </div>
+
+        <p class="done-contact">
+            <span data-en="Questions? Write to" data-tr="Sorularınız için:">Questions? Write to</span> <a href="mailto:info@ykmun.org">info@ykmun.org</a>.
+        </p>
+
+        <a class="done-home" href="/home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
+
+    </section>
+
+</main>
+
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="applytest.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

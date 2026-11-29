@@ -1,0 +1,245 @@
+/* Photo upload & sticker editor for /applytest. */
+
+.photo-dropzone {
+    display: grid;
+    justify-items: center;
+    gap: 0.35em;
+    padding: clamp(22px, 4vmin, 34px) 18px;
+    border: 1.5px dashed rgba(215, 255, 250, 0.34);
+    border-radius: 12px;
+    background: rgba(3, 12, 32, 0.42);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.photo-dropzone[hidden] {
+    display: none;
+}
+
+.photo-dropzone:hover,
+.photo-dropzone:focus-visible,
+.photo-dropzone.is-dragover {
+    border-color: rgba(122, 226, 208, 0.85);
+    background: rgba(122, 226, 208, 0.08);
+}
+
+.photo-dropzone:focus-visible {
+    outline: 2px solid rgba(215, 255, 250, 0.65);
+    outline-offset: 2px;
+}
+
+.photo-dropzone-icon {
+    display: grid;
+    place-items: center;
+    width: 2.1em;
+    height: 2.1em;
+    border-radius: 50%;
+    border: 1px solid rgba(215, 255, 250, 0.4);
+    background: rgba(122, 226, 208, 0.09);
+    color: #eafffb;
+    font-size: 1.25em;
+    line-height: 1;
+}
+
+.photo-dropzone-title {
+    font-size: 0.98em;
+    color: var(--cream);
+}
+
+.photo-editor {
+    display: grid;
+    gap: 0.85em;
+    padding: clamp(14px, 2.5vmin, 18px);
+    border: 1px solid rgba(215, 255, 250, 0.24);
+    border-radius: 12px;
+    background: rgba(3, 12, 32, 0.5);
+}
+
+.photo-editor[hidden] {
+    display: none;
+}
+
+.photo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
+.photo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.42em 0.85em;
+    border: 1px solid rgba(215, 255, 250, 0.34);
+    border-radius: 8px;
+    background: rgba(122, 226, 208, 0.08);
+    color: var(--cream);
+    font: inherit;
+    font-size: 0.86em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.photo-btn:hover,
+.photo-btn:focus-visible {
+    border-color: rgba(215, 255, 250, 0.65);
+    background: rgba(122, 226, 208, 0.16);
+}
+
+.photo-btn--danger {
+    border-color: rgba(217, 139, 122, 0.42);
+    background: rgba(217, 139, 122, 0.08);
+    color: #f3beb2;
+}
+
+.photo-btn--danger:hover,
+.photo-btn--danger:focus-visible {
+    border-color: rgba(217, 139, 122, 0.78);
+    background: rgba(217, 139, 122, 0.18);
+}
+
+.photo-stage-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 0.45em;
+}
+
+.photo-canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    border-radius: 8px;
+    border: 1px solid rgba(242, 236, 224, 0.2);
+    background: #020918;
+    touch-action: none;
+    cursor: grab;
+}
+
+.photo-canvas.is-dragging {
+    cursor: grabbing;
+}
+
+.photo-stage-hint {
+    text-align: center;
+}
+
+.sticker-inspector {
+    display: grid;
+    gap: 0.6em;
+    padding: 0.75em 0.9em;
+    border: 1px solid rgba(122, 226, 208, 0.28);
+    border-radius: 10px;
+    background: rgba(1, 23, 68, 0.45);
+}
+
+.sticker-inspector[hidden] {
+    display: none;
+}
+
+.sticker-inspector-row {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    align-items: center;
+    gap: 0.75em;
+}
+
+.sticker-inspector-row label {
+    font-size: 0.85em;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: rgba(242, 236, 224, 0.76);
+}
+
+.sticker-inspector-row input[type="range"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: #7ae2d0;
+    cursor: pointer;
+}
+
+.sticker-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin-top: 0.15em;
+}
+
+@media (pointer: coarse) {
+    .sticker-inspector-row {
+        display: none;
+    }
+}
+
+.sticker-tray-wrap {
+    display: grid;
+    gap: 0.45em;
+}
+
+.sticker-tray-label {
+    font-size: 0.85em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(242, 236, 224, 0.68);
+}
+
+.sticker-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.45em;
+}
+
+.sticker-chip {
+    display: grid;
+    place-items: center;
+    padding: 0.45em;
+    min-height: 54px;
+    border: 1px solid rgba(242, 236, 224, 0.22);
+    border-radius: 10px;
+    background: rgba(3, 12, 32, 0.65);
+    color: var(--cream);
+    cursor: pointer;
+    transition: border-color 120ms ease, transform 120ms ease, background 120ms ease;
+}
+
+.sticker-chip:hover,
+.sticker-chip:focus-visible {
+    border-color: rgba(122, 226, 208, 0.7);
+    background: rgba(122, 226, 208, 0.12);
+    transform: translateY(-1px);
+}
+
+.sticker-chip img {
+    display: block;
+    width: 44px;
+    height: 36px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.sticker-chip-emoji {
+    font-size: 26px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.done-photo-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 0.75em;
+    margin: 0 auto clamp(20px, 3.6vmin, 28px);
+}
+
+.done-photo-wrap[hidden] {
+    display: none;
+}
+
+.done-photo-img {
+    max-width: min(100%, 320px);
+    max-height: 280px;
+    border-radius: 10px;
+    border: 1px solid rgba(215, 255, 250, 0.3);
+    object-fit: contain;
+}
