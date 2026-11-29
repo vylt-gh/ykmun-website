@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#011744">
+    <title>YKMUN - Badge Photo</title>
+    <meta name="description" content="Upload your badge photo for YKMUN.">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="apply.css">
+    <link rel="stylesheet" href="applytest.css">
+    <link rel="stylesheet" href="nav.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"></div>
+
+<a class="emblem" href="/home" aria-label="YKMUN Home Page">
+    <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
+</a>
+
+<main class="page">
+
+    <header class="head" id="head">
+        <h1><u data-en="Badge Photo" data-tr="Yaka Kartı Fotoğrafı"><i>Badge Photo</i></u></h1>
+    </header>
+
+    <section id="panel">
+        <form class="form" id="photo-form" novalidate>
+
+            <div class="row">
+                <label for="f-name" data-en="Full name" data-tr="Ad Soyad">Full name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="f-name" name="full_name" autocomplete="name"
+                       required minlength="2" maxlength="120">
+                <p class="err" data-err-for="f-name" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-role" data-en="Role" data-tr="Rol">Role <span class="req" aria-hidden="true">*</span></label>
+                <select id="f-role" name="role" required>
+                    <option value="">—</option>
+                    <option value="academy" data-en="Academy" data-tr="Akademi">Academy</option>
+                    <option value="secretariat" data-en="Secretariat" data-tr="Sekreterya">Secretariat</option>
+                    <option value="security" data-en="Security" data-tr="Güvenlik">Security</option>
+                    <option value="admin" data-en="Admin" data-tr="Admin">Admin</option>
+                    <option value="entertainment" data-en="Entertainment" data-tr="Eğlence">Entertainment</option>
+                    <option value="executive" data-en="Executive" data-tr="Yönetim">Executive</option>
+                </select>
+                <p class="err" data-err-for="f-role" role="alert"></p>
+            </div>
+
+            <div class="row photo-section" id="row-photo">
+                <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo <span class="req" aria-hidden="true">*</span></label>
+
+                <input type="file" id="f-photo" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <div class="photo-dropzone" id="photo-dropzone" tabindex="0" role="button">
+                    <span class="photo-dropzone-icon" aria-hidden="true">+</span>
+                    <span class="photo-dropzone-title" data-en="Upload a photo" data-tr="Fotoğraf yükle">Upload a photo</span>
+                </div>
+
+                <div class="photo-editor" id="photo-editor" hidden>
+                    <div class="photo-toolbar">
+                        <button type="button" class="photo-btn" id="photo-change-btn" data-en="Change photo" data-tr="Fotoğrafı değiştir">Change photo</button>
+                        <button type="button" class="photo-btn photo-btn--danger" id="photo-remove-btn" data-en="Remove" data-tr="Kaldır">Remove</button>
+                        <button type="button" class="photo-btn" id="sticker-clear-btn" hidden data-en="Clear stickers" data-tr="Çıkartmaları temizle">Clear stickers</button>
+                    </div>
+
+                    <div class="photo-stage-wrap">
+                        <canvas id="photo-canvas" class="photo-canvas" aria-label="Photo with stickers"></canvas>
+                    </div>
+
+                    <div class="sticker-inspector" id="sticker-inspector" hidden>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-size" data-en="Size" data-tr="Boyut">Size</label>
+                            <input type="range" id="sticker-size" min="0.4" max="2.5" step="0.05" value="1">
+                        </div>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-rotate" data-en="Rotate" data-tr="Döndür">Rotate</label>
+                            <input type="range" id="sticker-rotate" min="-180" max="180" step="1" value="0">
+                        </div>
+                        <div class="sticker-inspector-actions">
+                            <button type="button" class="photo-btn" id="sticker-front-btn" data-en="Bring forward" data-tr="Öne getir">Bring forward</button>
+                            <button type="button" class="photo-btn" id="sticker-back-btn" data-en="Send to back" data-tr="Arkaya gönder">Send to back</button>
+                            <button type="button" class="photo-btn photo-btn--danger" id="sticker-delete-btn" data-en="Delete sticker" data-tr="Çıkartmayı sil">Delete sticker</button>
+                        </div>
+                    </div>
+
+                    <div class="sticker-tray-wrap">
+                        <span class="sticker-tray-label" data-en="Stickers" data-tr="Çıkartmalar">Stickers</span>
+                        <div class="sticker-text-bar">
+                            <input type="text" id="sticker-text-input" maxlength="40"
+                                   placeholder="Text or emoji…" data-en="Text or emoji…" data-tr="Metin veya emoji…">
+                            <input type="color" id="sticker-text-color" value="#f2ece0" aria-label="Text color">
+                            <button type="button" class="photo-btn" id="sticker-text-add" data-en="Add" data-tr="Ekle">Add</button>
+                        </div>
+                        <div class="sticker-tray" id="sticker-tray" role="list"></div>
+                    </div>
+                </div>
+
+                <p class="err" data-err-for="f-photo" role="alert"></p>
+            </div>
+
+            <div class="actions">
+                <button class="submit" type="submit" id="submit-btn" data-en="Submit" data-tr="Gönder">Submit</button>
+                <p class="status" id="status-photo" role="status" aria-live="polite"></p>
+            </div>
+
+        </form>
+    </section>
+
+    <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
+
+        <h1 id="done-title" data-en="Photo submitted" data-tr="Fotoğraf gönderildi">Photo submitted</h1>
+
+        <div class="done-photo-wrap" id="done-photo-wrap" hidden>
+            <img id="done-photo-img" class="done-photo-img" alt="Your submitted photo with stickers">
+            <a id="done-photo-download" class="photo-btn" download="ykmun-photo.jpg" data-en="Download photo" data-tr="Fotoğrafı indir">Download photo</a>
+        </div>
+
+        <p class="done-contact">
+            <span data-en="Questions? Write to" data-tr="Sorularınız için:">Questions? Write to</span> <a href="mailto:info@ykmun.org">info@ykmun.org</a>.
+        </p>
+
+        <a class="done-home" href="/home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
+
+    </section>
+
+</main>
+
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="photo.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

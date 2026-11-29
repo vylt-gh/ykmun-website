@@ -976,6 +976,11 @@
                 ? 'Başvuru için açık rıza vermeniz gerekiyor.'
                 : 'You must give explicit consent to apply.');
         }
+
+        if (!loadedPhoto) {
+            setPhotoError(isTr() ? 'Lütfen bir fotoğraf yükleyin.' : 'Please upload a photo.');
+            markBad(photoDropzone);
+        }
     }
 
     function collect(form, fields) {
