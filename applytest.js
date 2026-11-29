@@ -225,10 +225,6 @@
         return { id, label, type: 'image', img, uri, baseW: width, baseH: height };
     }
 
-    function makeEmojiSticker(id, emoji) {
-        return { id, label: emoji, type: 'emoji', emoji, baseW: 110, baseH: 110 };
-    }
-
     const STICKERS = [
         makeSvgSticker('ykmun27', "YKMUN '27", `
             <svg xmlns="http://www.w3.org/2000/svg" width="220" height="84" viewBox="0 0 220 84">
@@ -260,19 +256,7 @@
                 <rect x="3" y="3" width="164" height="66" rx="14" fill="#000c24" stroke="#f2ece0" stroke-width="4"/>
                 <circle cx="34" cy="36" r="10" fill="#e79a86"/>
                 <text x="102" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="26" fill="#f2ece0" letter-spacing="3">PRESS</text>
-            </svg>`, 160, 68),
-        makeEmojiSticker('building', '🏛️'),
-        makeEmojiSticker('globe', '🌍'),
-        makeEmojiSticker('dove', '🕊️'),
-        makeEmojiSticker('scales', '⚖️'),
-        makeEmojiSticker('mic', '🎙️'),
-        makeEmojiSticker('camera', '📸'),
-        makeEmojiSticker('sparkles', '✨'),
-        makeEmojiSticker('star', '⭐'),
-        makeEmojiSticker('fire', '🔥'),
-        makeEmojiSticker('heart', '💙'),
-        makeEmojiSticker('grad', '🎓'),
-        makeEmojiSticker('scroll', '📜')
+            </svg>`, 160, 68)
     ];
 
     const photoInput = document.getElementById('f-photo');
@@ -290,6 +274,9 @@
     const stickerFrontBtn = document.getElementById('sticker-front-btn');
     const stickerBackBtn = document.getElementById('sticker-back-btn');
     const stickerDeleteBtn = document.getElementById('sticker-delete-btn');
+    const stickerTextInput = document.getElementById('sticker-text-input');
+    const stickerTextColor = document.getElementById('sticker-text-color');
+    const stickerTextAdd = document.getElementById('sticker-text-add');
     const stickerTray = document.getElementById('sticker-tray');
 
     let loadedPhoto = null;
@@ -330,11 +317,21 @@
             if (item.def.img.complete && item.def.img.naturalWidth > 0) {
                 ctx.drawImage(item.def.img, -w / 2, -h / 2, w, h);
             }
-        } else {
-            ctx.font = `${Math.round(92 * item.scale)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        } else if (item.def.type === 'text') {
+            const fontSize = Math.round((item.def.emojiOnly ? 86 : 52) * item.scale);
+            ctx.font = item.def.emojiOnly
+                ? `${fontSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`
+                : `800 ${fontSize}px "Inter", system-ui, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(item.def.emoji, 0, 4 * item.scale);
+            if (!item.def.emojiOnly) {
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = Math.max(4, fontSize * 0.14);
+                ctx.strokeStyle = 'rgba(0, 12, 36, 0.88)';
+                ctx.strokeText(item.def.text, 0, 0);
+                ctx.fillStyle = item.def.color || '#f2ece0';
+            }
+            ctx.fillText(item.def.text, 0, 0);
         }
 
         if (showSelection) {
@@ -401,6 +398,30 @@
         renderCanvas(true);
     }
 
+    function makeTextSticker(text, color) {
+        const emojiOnly = /^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(text);
+        let baseW = Math.max(80, text.length * 32 + 24);
+        const baseH = emojiOnly ? 100 : 66;
+        if (photoCtx) {
+            photoCtx.save();
+            photoCtx.font = emojiOnly
+                ? '86px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
+                : '800 52px "Inter", system-ui, sans-serif';
+            baseW = Math.max(60, Math.ceil(photoCtx.measureText(text).width) + 24);
+            photoCtx.restore();
+        }
+        return {
+            id: `text-${Date.now()}`,
+            label: text,
+            type: 'text',
+            text,
+            emojiOnly,
+            color: color || '#f2ece0',
+            baseW,
+            baseH
+        };
+    }
+
     function buildStickerTray() {
         if (!stickerTray) return;
         stickerTray.innerHTML = '';
@@ -410,23 +431,37 @@
             btn.className = 'sticker-chip';
             btn.title = def.label;
             btn.setAttribute('aria-label', def.label);
-            if (def.type === 'image') {
-                const img = document.createElement('img');
-                img.src = def.uri;
-                img.alt = def.label;
-                btn.appendChild(img);
-            } else {
-                const span = document.createElement('span');
-                span.className = 'sticker-chip-emoji';
-                span.textContent = def.emoji;
-                btn.appendChild(span);
-            }
+            const img = document.createElement('img');
+            img.src = def.uri;
+            img.alt = def.label;
+            btn.appendChild(img);
             btn.addEventListener('click', () => addSticker(def));
             stickerTray.appendChild(btn);
         }
     }
 
     buildStickerTray();
+
+    function addCustomTextSticker() {
+        if (!stickerTextInput) return;
+        const text = stickerTextInput.value.trim();
+        if (!text) return;
+        const color = stickerTextColor ? stickerTextColor.value : '#f2ece0';
+        addSticker(makeTextSticker(text, color));
+        stickerTextInput.value = '';
+    }
+
+    if (stickerTextAdd) {
+        stickerTextAdd.addEventListener('click', addCustomTextSticker);
+    }
+    if (stickerTextInput) {
+        stickerTextInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustomTextSticker();
+            }
+        });
+    }
 
     function loadPhotoFile(file) {
         setPhotoError('');
@@ -565,6 +600,7 @@
     if (photoCanvas) {
         const activePointers = new Map();
         let pinchState = null;
+        let pendingDeselect = false;
 
         function normalizeDeg(deg) {
             let d = ((deg + 180) % 360 + 360) % 360 - 180;
@@ -592,6 +628,7 @@
             if (activePointers.size === 1) {
                 const hit = hitTestSticker(pt.x, pt.y);
                 if (hit) {
+                    pendingDeselect = false;
                     selectedStickerId = hit.id;
                     dragState = {
                         pointerId: e.pointerId,
@@ -601,11 +638,12 @@
                     };
                     photoCanvas.classList.add('is-dragging');
                 } else {
-                    selectedStickerId = null;
+                    pendingDeselect = selectedStickerId !== null;
                     dragState = null;
                 }
                 pinchState = null;
             } else if (activePointers.size === 2) {
+                pendingDeselect = false;
                 const target = getSelectedSticker() || hitTestSticker(pt.x, pt.y);
                 if (target) {
                     selectedStickerId = target.id;
@@ -668,6 +706,11 @@
             }
 
             if (activePointers.size === 0) {
+                if (pendingDeselect) {
+                    selectedStickerId = null;
+                    pendingDeselect = false;
+                    renderCanvas(true);
+                }
                 dragState = null;
                 pinchState = null;
                 photoCanvas.classList.remove('is-dragging');
@@ -958,18 +1001,26 @@
                 try {
                     const safeEmail = (payload.email || 'applicant').replace(/[^a-z0-9@._-]/gi, '_');
                     const path = `${Date.now()}-${safeEmail}.jpg`;
-                    await client.storage.from('application-photos').upload(path, exportedPhoto.blob, {
+                    const { error: uploadErr } = await client.storage.from('application-photos').upload(path, exportedPhoto.blob, {
                         contentType: 'image/jpeg',
                         upsert: false
                     });
+                    if (!uploadErr) {
+                        payload.photo_path = path;
+                    }
                 } catch (_) {
-                    // Storage bucket is optional in test mode.
+                    // Storage bucket is optional until migration 0013 is applied.
                 }
             }
 
-            const { error } = await client
+            let { error } = await client
                 .from(table)
                 .insert(payload);
+
+            if (error && error.code === 'PGRST204' && payload.photo_path) {
+                const { photo_path: _omit, ...fallback } = payload;
+                ({ error } = await client.from(table).insert(fallback));
+            }
 
             if (error) {
                 if (error.code === '23505') {

@@ -175,7 +175,7 @@
 
 .sticker-tray-wrap {
     display: grid;
-    gap: 0.45em;
+    gap: 0.55em;
 }
 
 .sticker-tray-label {
@@ -183,6 +183,28 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: rgba(242, 236, 224, 0.68);
+}
+
+.sticker-text-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.45em;
+    align-items: center;
+}
+
+.sticker-text-bar input[type="text"] {
+    padding: 0.45em 0.75em;
+    font-size: 0.92em;
+}
+
+.sticker-text-bar input[type="color"] {
+    width: 2.4em;
+    height: 2.35em;
+    padding: 0.15em;
+    border: 1px solid rgba(242, 236, 224, 0.26);
+    border-radius: 8px;
+    background: rgba(3, 12, 32, 0.6);
+    cursor: pointer;
 }
 
 .sticker-tray {
