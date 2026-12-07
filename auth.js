@@ -194,16 +194,36 @@
         overlay.appendChild(form);
         document.body.appendChild(overlay);
 
+        const returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         activeDialog = { overlay, input };
 
         const onKey = (event) => {
-            if (event.key === 'Escape') dismiss();
+            if (event.key === 'Escape') {
+                dismiss();
+                return;
+            }
+            if (event.key === 'Tab') {
+                const focusables = [input, cancel, submit].filter((el) => !el.disabled);
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
         };
 
         function teardown() {
             document.removeEventListener('keydown', onKey);
             overlay.remove();
             activeDialog = null;
+            if (returnFocusTo && returnFocusTo.isConnected) {
+                returnFocusTo.focus();
+            }
         }
 
         function dismiss() {

@@ -51,6 +51,7 @@ alter table public.applications enable row level security;
 
 -- Anonymous visitors may submit. No `with check` restriction beyond the column
 -- constraints: tighten this once the form's fields are known.
+drop policy if exists "anyone may submit an application" on public.applications;
 create policy "anyone may submit an application"
     on public.applications
     for insert

@@ -513,21 +513,42 @@ h1, h2, h3, h4 {
     color: var(--cream);
 }
 
-.save-btn {
-    background: rgba(111, 227, 208, 0.2);
+.card-photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.photo-view-btn,
+.photo-download-link {
+    background: rgba(111, 227, 208, 0.14);
     color: #eafffb;
-    border: 1px solid rgba(111, 227, 208, 0.4);
-    padding: 0.4em 1em;
+    border: 1px solid rgba(111, 227, 208, 0.35);
+    padding: 4px 10px;
     border-radius: 6px;
     font: inherit;
-    font-size: 0.85em;
+    font-size: 12px;
     cursor: pointer;
+    text-decoration: none;
     white-space: nowrap;
 }
 
-.save-btn.saving {
-    opacity: 0.6;
-    cursor: wait;
+.photo-view-btn:hover,
+.photo-download-link:hover {
+    background: rgba(111, 227, 208, 0.24);
+}
+
+.card-photo-preview {
+    margin-top: 8px;
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 8px;
+    border: 1px solid rgba(242, 236, 224, 0.18);
+    display: block;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.25);
 }
 
 .empty {

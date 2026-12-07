@@ -121,10 +121,6 @@
     cursor: grabbing;
 }
 
-.photo-stage-hint {
-    text-align: center;
-}
-
 .sticker-inspector {
     display: grid;
     gap: 0.6em;
@@ -165,12 +161,6 @@
     flex-wrap: wrap;
     gap: 0.5em;
     margin-top: 0.15em;
-}
-
-@media (pointer: coarse) {
-    .sticker-inspector-row {
-        display: none;
-    }
 }
 
 .sticker-tray-wrap {
@@ -238,12 +228,6 @@
     width: 44px;
     height: 36px;
     object-fit: contain;
-    pointer-events: none;
-}
-
-.sticker-chip-emoji {
-    font-size: 26px;
-    line-height: 1;
     pointer-events: none;
 }
 

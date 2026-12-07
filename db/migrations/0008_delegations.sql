@@ -76,18 +76,21 @@ grant insert on table public.delegations to anon;
 -- Signed-in staff read; the policies below decide which of them may also write.
 grant select, update, delete on table public.delegations to authenticated;
 
+drop policy if exists "anyone may register a delegation" on public.delegations;
 create policy "anyone may register a delegation"
     on public.delegations
     for insert
     to anon
     with check (true);
 
+drop policy if exists "staff read delegations" on public.delegations;
 create policy "staff read delegations"
     on public.delegations
     for select
     to authenticated
     using ((select private.staff_role()) is not null);
 
+drop policy if exists "editors update delegations" on public.delegations;
 create policy "editors update delegations"
     on public.delegations
     for update
@@ -95,6 +98,7 @@ create policy "editors update delegations"
     using ((select private.staff_role()) = 'editor')
     with check ((select private.staff_role()) = 'editor');
 
+drop policy if exists "editors delete delegations" on public.delegations;
 create policy "editors delete delegations"
     on public.delegations
     for delete

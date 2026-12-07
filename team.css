@@ -322,7 +322,9 @@ h1 {
 }
 
 #faq .dept-title {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     font-size: clamp(17px, 2.4vmin, 21px);
+    font-weight: 500;
     line-height: 1.35;
 }
 

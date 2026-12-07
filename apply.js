@@ -164,11 +164,13 @@
     // elements. The list is not settled yet — replace this array and nothing
     // else needs to change.
     const COMMITTEES = [
-        'Security Council',
-        'Human Rights',
-        'Environment',
-        'Economic and Financial',
-        'Prime Minister\'s Council'
+        'UNDP',
+        'UNHRC',
+        'ILO',
+        'AEGIS',
+        'J-DISEC',
+        'EBU',
+        'Ankara Savaşı'
     ];
 
     for (const id of ['f-committee-1', 'f-committee-2', 'f-committee-3']) {
@@ -233,7 +235,11 @@
     } catch (err) {
         // Almost always the CDN script failing to load, which a real visitor on
         // a flaky connection can hit. Say so rather than failing on submit.
-        fail('Could not connect. Please refresh the page and try again.');
+        const msg = isTr()
+            ? 'Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.'
+            : 'Could not connect. Please refresh the page and try again.';
+        fail(msg, personStatus);
+        fail(msg, groupStatus);
         disable();
         console.error('supabase client init failed', err);
     }

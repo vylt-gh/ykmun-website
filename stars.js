@@ -18,7 +18,8 @@
     };
 
     const canvas = document.getElementById('stars');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (!canvas || !ctx) return;
 
     const pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,16 +76,34 @@
         sprite = buildSprite(CONFIG.spriteSize);
         resize();
         window.addEventListener('resize', resize);
-        if (finePointer.matches) {
+        syncPointerListeners();
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        reduced.addEventListener('change', render);
+        finePointer.addEventListener('change', () => {
+            syncPointerListeners();
+            render();
+        });
+        render();
+    }
+
+    let pointerBound = false;
+
+    function syncPointerListeners() {
+        const shouldBind = finePointer.matches;
+        if (shouldBind && !pointerBound) {
             window.addEventListener('pointermove', onPointerMove, { passive: true });
             window.addEventListener('pointerdown', onPointerMove, { passive: true });
             window.addEventListener('pointerleave', onPointerLeave);
             window.addEventListener('blur', onPointerLeave);
+            pointerBound = true;
+        } else if (!shouldBind && pointerBound) {
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerdown', onPointerMove);
+            window.removeEventListener('pointerleave', onPointerLeave);
+            window.removeEventListener('blur', onPointerLeave);
+            onPointerLeave();
+            pointerBound = false;
         }
-        document.addEventListener('visibilitychange', onVisibilityChange);
-        reduced.addEventListener('change', render);
-        finePointer.addEventListener('change', render);
-        render();
     }
 
     function buildSprite(size) {

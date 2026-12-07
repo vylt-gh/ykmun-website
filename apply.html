@@ -48,7 +48,7 @@
 
 <div class="sky" aria-hidden="true"></div>
 
-<a class="emblem" href="/home" aria-label="YKMUN Home Page">
+<a class="emblem" href="home" aria-label="YKMUN Home Page" data-en-aria="YKMUN Home Page" data-tr-aria="YKMUN Ana Sayfa">
     <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
 </a>
 
@@ -189,6 +189,10 @@
                     <select id="f-committee-3" name="committee_3">
                         <option value="">—</option></select>
                 </div>
+                <p class="hint" id="hint-committees">
+                    <span data-en="Not sure which committee is which?" data-tr="Komiteleri tanımıyor musunuz?">Not sure which committee is which?</span>
+                    <a href="home#committees" target="_blank" rel="noopener" data-en="See all committees" data-tr="Tüm komiteleri gör">See all committees</a>
+                </p>
                 <!-- One error line for all three: they are a single question, and
                      the select that repeats is the one marked as invalid. -->
                 <p class="err" id="err-committees" role="alert"></p>
@@ -334,10 +338,10 @@
                 <label for="f-group-type" data-en="Group type" data-tr="Grup türü">Group type <span class="req" aria-hidden="true">*</span></label>
                 <select id="f-group-type" name="group_type" required>
                     <option value="">—</option>
-                    <option>School</option>
-                    <option>University</option>
-                    <option>Organisation</option>
-                    <option>Other</option>
+                    <option value="School" data-en="School" data-tr="Okul">School</option>
+                    <option value="University" data-en="University" data-tr="Üniversite">University</option>
+                    <option value="Organisation" data-en="Organisation" data-tr="Kurum / Organizasyon">Organisation</option>
+                    <option value="Other" data-en="Other" data-tr="Diğer">Other</option>
                 </select>
                 <p class="err" data-err-for="f-group-type" role="alert"></p>
             </div>
@@ -353,7 +357,7 @@
                 <label for="f-contact" data-en="Contact name" data-tr="İletişim kişisi">Contact name <span class="req" aria-hidden="true">*</span></label>
                 <input type="text" id="f-contact" name="contact_name"
                        autocomplete="name" required minlength="2" maxlength="120">
-                <p class="hint">The head delegate or advisor we should write to.</p>
+                <p class="hint" data-en="The head delegate or advisor we should write to." data-tr="İletişime geçeceğimiz baş delege veya danışman.">The head delegate or advisor we should write to.</p>
                 <p class="err" data-err-for="f-contact" role="alert"></p>
             </div>
 
@@ -368,7 +372,7 @@
                 <label for="f-headcount" data-en="Number of delegates" data-tr="Delege sayısı">Number of delegates <span class="req" aria-hidden="true">*</span></label>
                 <input type="number" id="f-headcount" name="headcount" inputmode="numeric"
                        min="1" max="500" step="1" required aria-describedby="hint-headcount">
-                <p class="hint" id="hint-headcount">
+                <p class="hint" id="hint-headcount" data-en="An estimate is fine. We confirm exact numbers closer to the conference." data-tr="Tahmini bir sayı yeterlidir. Kesin sayıyı konferansa yakın onaylarız.">
                     An estimate is fine. We confirm exact numbers closer to the conference.
                 </p>
                 <p class="err" data-err-for="f-headcount" role="alert"></p>
@@ -392,7 +396,7 @@
          not belong here at all: it follows acceptance, not submission. -->
     <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
 
-        <h1 id="done-title">Application submitted</h1>
+        <h1 id="done-title" data-en="Application submitted" data-tr="Başvurunuz alındı">Application submitted</h1>
 
         <p class="done-lead">
             <span data-en="We'll be in touch at" data-tr="Sizinle şu adresten iletişime geçeceğiz:">We'll be in touch at</span>
@@ -403,7 +407,7 @@
             <span data-en="Questions? Write to" data-tr="Sorularınız için:">Questions? Write to</span> <a href="mailto:info@ykmun.org">info@ykmun.org</a>.
         </p>
 
-        <a class="done-home" href="/home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
+        <a class="done-home" href="home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
 
     </section>
 

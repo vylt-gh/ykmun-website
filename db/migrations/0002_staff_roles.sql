@@ -132,6 +132,7 @@ grant select, update, delete on table public.applications to authenticated;
 -- 4. Read policies — both levels
 -- ---------------------------------------------------------------------------
 
+drop policy if exists "staff read applications" on public.applications;
 create policy "staff read applications"
     on public.applications
     for select
@@ -146,6 +147,7 @@ create policy "staff read applications"
 -- row as it will look afterwards. Both are present on the update policy so an
 -- editor cannot rewrite a row into a shape that would escape a later check.
 
+drop policy if exists "editors update applications" on public.applications;
 create policy "editors update applications"
     on public.applications
     for update
@@ -153,6 +155,7 @@ create policy "editors update applications"
     using ((select private.staff_role()) = 'editor')
     with check ((select private.staff_role()) = 'editor');
 
+drop policy if exists "editors delete applications" on public.applications;
 create policy "editors delete applications"
     on public.applications
     for delete

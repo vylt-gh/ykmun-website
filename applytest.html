@@ -17,7 +17,7 @@
 
 <div class="sky" aria-hidden="true"></div>
 
-<a class="emblem" href="/home" aria-label="YKMUN Home Page">
+<a class="emblem" href="home" aria-label="YKMUN Home Page" data-en-aria="YKMUN Home Page" data-tr-aria="YKMUN Ana Sayfa">
     <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
 </a>
 
@@ -154,6 +154,10 @@
                     <select id="f-committee-3" name="committee_3">
                         <option value="">—</option></select>
                 </div>
+                <p class="hint" id="hint-committees">
+                    <span data-en="Not sure which committee is which?" data-tr="Komiteleri tanımıyor musunuz?">Not sure which committee is which?</span>
+                    <a href="home#committees" target="_blank" rel="noopener" data-en="See all committees" data-tr="Tüm komiteleri gör">See all committees</a>
+                </p>
                 <p class="err" id="err-committees" role="alert"></p>
             </fieldset>
 
@@ -401,7 +405,7 @@
 
     <section class="done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
 
-        <h1 id="done-title">Application submitted</h1>
+        <h1 id="done-title" data-en="Application submitted" data-tr="Başvurunuz alındı">Application submitted</h1>
 
         <p class="done-lead">
             <span data-en="We'll be in touch at" data-tr="Sizinle şu adresten iletişime geçeceğiz:">We'll be in touch at</span>
@@ -417,7 +421,7 @@
             <span data-en="Questions? Write to" data-tr="Sorularınız için:">Questions? Write to</span> <a href="mailto:info@ykmun.org">info@ykmun.org</a>.
         </p>
 
-        <a class="done-home" href="/home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
+        <a class="done-home" href="home" data-en="Back to home" data-tr="Ana sayfaya dön">Back to home</a>
 
     </section>
 
@@ -425,6 +429,7 @@
 
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="photo-editor.js"></script>
 <script src="applytest.js"></script>
 <script src="nav.js"></script>
 </body>

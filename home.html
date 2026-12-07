@@ -19,7 +19,7 @@
 <div class="sky" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 
-<a class="emblem" href="/home" aria-label="YKMUN Home Page">
+<a class="emblem" href="home" aria-label="YKMUN Home Page" data-en-aria="YKMUN Home Page" data-tr-aria="YKMUN Ana Sayfa">
     <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
 </a>
 
@@ -66,7 +66,7 @@
                 </div>
 
                 <!-- Venue Card -->
-                <a class="meta-card meta-card--link" href="https://maps.google.com/?q=Özel+Yönelt+Koleji+Menteşe+Muğla" target="_blank" rel="noopener noreferrer" title="Özel Yönelt Koleji, Menteşe, Muğla" aria-label="Location: Yönelt Koleji, Muğla (opens Google Maps)">
+                <a class="meta-card meta-card--link" href="https://maps.google.com/?q=Özel+Yönelt+Koleji+Menteşe+Muğla" target="_blank" rel="noopener noreferrer" title="Özel Yönelt Koleji, Menteşe, Muğla" aria-label="Location: Yönelt Koleji, Muğla (opens Google Maps)" data-en-aria="Location: Yönelt Koleji, Muğla (opens Google Maps)" data-tr-aria="Konum: Yönelt Koleji, Muğla (Google Haritalar'da açılır)">
                     <span class="meta-card-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -84,11 +84,92 @@
             </div>
         </div>
 
-        <a class="scroll-cue" href="#team" aria-label="Scroll down">
+        <a class="scroll-cue" href="#committees" aria-label="Scroll down" data-en-aria="Scroll down" data-tr-aria="Aşağı kaydır">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
         </a>
+
+    </section>
+
+    <section class="page" id="committees">
+
+        <header class="head">
+            <h1 data-en="Our Committees" data-tr="Komitelerimiz">Our Committees</h1>
+            <p class="note" data-en="Seven committees across general assemblies, specialized agencies, and crisis." data-tr="Genel kurul, uzmanlık ve kriz komiteleriyle yedi komite.">Seven committees across general assemblies, specialized agencies, and crisis.</p>
+        </header>
+
+        <div class="committees-grid">
+            <article class="committee-card">
+                <img src="committees/undp.jpg" alt="UNDP" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">UNDP</h2>
+                    <p class="committee-desc"
+                       data-en="The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation."
+                       data-tr="Birleşmiş Milletler Kalkınma Programı (UNDP), yoksulluğun azaltılması, sürdürülebilirlik ve uluslararası iş birliğine odaklanarak küresel kalkınma sorunlarını ele alır.">The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation.</p>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/unhrc.jpg" alt="UNHRC" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">UNHRC</h2>
+                    <p class="committee-desc"
+                       data-en="The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide."
+                       data-tr="Birleşmiş Milletler İnsan Hakları Konseyi (UNHRC), dünya genelinde temel insan haklarını ve özgürlükleri teşvik etmek ve korumak için çalışır.">The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide.</p>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/ilo.jpg" alt="ILO" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">ILO</h2>
+                    <p class="committee-desc"
+                       data-en="The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide."
+                       data-tr="Uluslararası Çalışma Örgütü (ILO), dünya genelinde çalışma hakları, istihdam standartları, sosyal adalet ve insana yakışır çalışma koşullarına odaklanır.">The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide.</p>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/aegis.jpg" alt="AEGIS" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">AEGIS</h2>
+                    <p class="committee-desc"
+                       data-en="AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization."
+                       data-tr="AEGIS, küresel bir felaket durumunda insan yaşamını korumak için tasarlanmış gizli bir projedir. Temel amacı insanlığın hayatta kalmasını sağlamak ve medeniyetin yeniden inşasını desteklemektir.">AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization.</p>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/j-disec.jpg" alt="J-DISEC" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">J-DISEC</h2>
+                    <p class="committee-desc"
+                       data-en="DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats."
+                       data-tr="DISEC, Birleşmiş Milletler Genel Kurulu'nun Birinci Komitesi'dir. Silahsızlanma, silahların kontrolü ve küresel güvenlik tehditlerinin önlenmesi dahil üzere uluslararası barış ve güvenlikle ilgili konuları ele alır.">DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats.</p>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/ebu.jpg" alt="EBU" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title">EBU</h2>
+                    <p class="committee-desc"
+                       data-en="The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest."
+                       data-tr="Avrupa Yayın Birliği (EBU), uluslararası yayıncılık faaliyetlerini koordine eden ve Eurovision Şarkı Yarışması dahil büyük etkinlikler düzenleyen kamu hizmeti medya kuruluşları birliğidir.">The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest.</p>
+                </div>
+            </article>
+
+            <article class="committee-card committee-card--wide">
+                <img src="committees/ankara-savasi.jpg" alt="Ankara Savaşı" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <h2 class="committee-title" data-en="BATTLE OF ANKARA" data-tr="ANKARA SAVAŞI">ANKARA SAVAŞI</h2>
+                    <p class="committee-desc"
+                       data-en="The Battle of Ankara (1402) was a pivotal historical conflict fought between the Ottoman Empire and the Timurid Empire, marking a turning point in Anatolian history."
+                       data-tr="Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.">Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.</p>
+                </div>
+            </article>
+        </div>
 
     </section>
 

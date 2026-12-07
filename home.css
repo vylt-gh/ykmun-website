@@ -562,6 +562,116 @@ h1, h2, h3, h4 {
     }
 }
 
+#committees.page,
 #team.page {
     padding-top: clamp(48px, 10vmin, 88px);
+}
+
+#committees.page {
+    padding-bottom: clamp(24px, 5vmin, 48px);
+}
+
+.committees-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 24px);
+    margin-top: clamp(24px, 4.5vmin, 38px);
+}
+
+.committee-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    aspect-ratio: 3 / 4;
+    border: 1px solid rgba(242, 236, 224, 0.16);
+    background: #020c22;
+    box-shadow: 0 14px 32px rgba(0, 8, 24, 0.45);
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 2vw, 22px);
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.committee-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(122, 226, 208, 0.45);
+    box-shadow: 0 18px 40px rgba(0, 8, 24, 0.6);
+}
+
+.committee-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.06);
+    transition: transform 260ms ease;
+}
+
+.committee-card:hover img {
+    transform: scale(1.03);
+}
+
+.committee-overlay {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    padding: clamp(14px, 2.2vw, 22px) clamp(14px, 2vw, 20px);
+    border-radius: 22px;
+    background: rgba(5, 16, 40, 0.62);
+    border: 1px solid rgba(242, 236, 224, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    text-align: center;
+    color: var(--cream);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.committee-title {
+    margin: 0 0 0.4em;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    font-weight: normal;
+    letter-spacing: 0.06em;
+    color: #fff;
+}
+
+.committee-desc {
+    margin: 0;
+    font-size: clamp(0.82rem, 1.15vw, 0.94rem);
+    line-height: 1.48;
+    color: rgba(242, 236, 224, 0.92);
+}
+
+.committee-card--wide {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 7;
+}
+
+.committee-card--wide .committee-overlay {
+    max-width: 560px;
+}
+
+@media (max-width: 860px) {
+    .committees-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .committee-card--wide {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+@media (max-width: 560px) {
+    .committees-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .committee-card {
+        aspect-ratio: 4 / 5;
+    }
+
+    .committee-card--wide {
+        aspect-ratio: 4 / 3;
+    }
 }

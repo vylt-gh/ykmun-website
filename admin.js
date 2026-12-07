@@ -41,12 +41,12 @@
             // Everything a card shows, in one list. Used to decide whether the
             // cards on screen are already the right ones and can be left
             // alone — see paint().
-            cardFields: ['id', 'full_name', 'status', 'email', 'phone',
+            cardFields: ['id', 'full_name', 'status', 'email', 'phone', 'tc_number',
                 'birth_date', 'gender', 'school_grade', 'experience',
                 'motivation', 'notes', 'committee_1', 'committee_2',
                 'committee_3', 'payment_state', 'application_type',
                 'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
-                'trainee_q4'],
+                'trainee_q4', 'photo_path'],
             card: buildApplicationCard
         },
         delegations: {
@@ -57,11 +57,19 @@
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'headcount'],
             card: buildDelegationCard
+        },
+        badges: {
+            table: null,
+            noun: ['badge photo', 'badge photos'],
+            placeholder: 'Search name or role...',
+            searchKeys: ['name', 'role', 'path'],
+            cardFields: ['path', 'created_at'],
+            card: buildBadgeCard
         }
     };
 
-    const rows = { applications: [], delegations: [] };
-    const loadError = { applications: null, delegations: null };
+    const rows = { applications: [], delegations: [], badges: [] };
+    const loadError = { applications: null, delegations: null, badges: null };
 
     let client;
     let canEdit = false;
@@ -110,15 +118,27 @@
         }
 
         app.style.display = 'block';
+        const staffRole = window.YKMUNAuth.role(session);
         userBadge.textContent = window.YKMUNAuth.roleLabel(session) || 'Staff';
-        canEdit = window.YKMUNAuth.role(session) === 'editor';
+        canEdit = staffRole === 'editor';
         readonlyNote.hidden = canEdit;
+
+        if (!staffRole) {
+            listEl.textContent = '';
+            emptyEl.textContent = 'Unauthorized account.';
+            emptyEl.style.display = 'block';
+            return;
+        }
+
         await loadAll();
     }
 
     (async function init() {
         try {
             client = await window.YKMUNAuth.getClient();
+            const session = await window.YKMUNAuth.getSession();
+            if (session) await showApp(session);
+            else promptLogin();
         } catch (err) {
             // Almost always the CDN script failing to load.
             console.error('supabase client init failed', err);
@@ -127,10 +147,6 @@
             emptyEl.style.display = 'block';
             return;
         }
-
-        const session = await window.YKMUNAuth.getSession();
-        if (session) showApp();
-        else promptLogin();
 
         // A token that expires beyond recovery, or a sign-out in another tab,
         // drops straight back to the prompt. A sign-out from this panel is
@@ -157,19 +173,63 @@
         render();
     }
 
+    const PAGE_SIZE = 1000;
+
+    async function loadTable(name) {
+        const all = [];
+        let offset = 0;
+        while (true) {
+            const { data, error } = await client
+                .from(VIEWS[name].table)
+                .select('*')
+                .order('created_at', { ascending: false })
+                .range(offset, offset + PAGE_SIZE - 1);
+
+            if (error) return { data: [], error };
+            const batch = data || [];
+            all.push(...batch);
+            if (batch.length < PAGE_SIZE) break;
+            offset += PAGE_SIZE;
+        }
+        return { data: all, error: null };
+    }
+
+    async function loadBadges() {
+        const roles = ['delegate', 'admin', 'press', 'trainee', 'chair', 'staff'];
+        const results = await Promise.all(roles.map(async (r) => {
+            const { data, error } = await client.storage
+                .from('application-photos')
+                .list('badges/' + r, { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
+            if (error) return { error, items: [] };
+            const items = (data || [])
+                .filter((obj) => obj && obj.name && obj.id)
+                .map((obj) => ({
+                    id: obj.id,
+                    role: r,
+                    name: obj.name,
+                    path: `badges/${r}/${obj.name}`,
+                    created_at: obj.created_at || ''
+                }));
+            return { error: null, items };
+        }));
+
+        const firstErr = results.find((res) => res.error);
+        const items = results.flatMap((res) => res.items);
+        items.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+        return { data: items, error: items.length === 0 && firstErr ? firstErr.error : null };
+    }
+
     async function load(name) {
-        const { data, error } = await client
-            .from(VIEWS[name].table)
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        // Kept per table: if one is unreachable the other still works. This is
-        // the state a half-applied migration leaves behind, and it should read
-        // as "this tab is empty", not as a broken panel.
-        loadError[name] = error || null;
-        rows[name] = error ? [] : (data || []);
-
-        if (error) console.error('load ' + name + ' failed', error);
+        try {
+            const result = name === 'badges' ? await loadBadges() : await loadTable(name);
+            loadError[name] = result.error || null;
+            rows[name] = result.error ? [] : result.data;
+            if (result.error) console.error('load ' + name + ' failed', result.error);
+        } catch (err) {
+            loadError[name] = err;
+            rows[name] = [];
+            console.error('load ' + name + ' threw', err);
+        }
     }
 
     // The cards on screen, and the key they were painted from. A render that
@@ -185,10 +245,10 @@
         const status = statusFilter.value;
 
         const visible = rows[view].filter((row) => {
-            if (status && (row.status || 'pending') !== status) return false;
+            if (view !== 'badges' && status && (row.status || 'pending') !== status) return false;
             if (!query) return true;
             return source.searchKeys.some((key) =>
-                (row[key] || '').toLowerCase().includes(query)
+                String(row[key] || '').toLowerCase().includes(query)
             );
         });
 
@@ -214,6 +274,12 @@
         if (key === paintedKey) return;
         paintedKey = key;
 
+        const openIds = new Set();
+        for (const openEl of listEl.querySelectorAll('.card[data-id] .card-details[open]')) {
+            const cardEl = openEl.closest('.card[data-id]');
+            if (cardEl) openIds.add(cardEl.dataset.id);
+        }
+
         listEl.textContent = '';
         emptyEl.style.display = visible.length ? 'none' : 'block';
         emptyEl.textContent = loadError[view]
@@ -221,7 +287,15 @@
             : 'No matching ' + source.noun[1] + '.';
 
         for (const row of visible) {
-            listEl.appendChild(source.card(row));
+            const card = source.card(row);
+            if (row.id != null) {
+                card.dataset.id = String(row.id);
+                if (openIds.has(String(row.id))) {
+                    const details = card.querySelector('.card-details');
+                    if (details) details.open = true;
+                }
+            }
+            listEl.appendChild(card);
         }
     }
 
@@ -242,6 +316,7 @@
         }
 
         searchInput.placeholder = VIEWS[next].placeholder;
+        statusFilter.disabled = next === 'badges';
         render();
     }
 
@@ -279,6 +354,7 @@
 
         const contact = [row.email, row.phone].filter(Boolean);
         if (contact.length) meta.appendChild(metaLine(contact.join(' · ')));
+        if (row.tc_number) meta.appendChild(metaLine('T.C.: ' + row.tc_number));
 
         const birthDate = row.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(row.birth_date)
             ? row.birth_date.split('-').reverse().join('.')
@@ -289,6 +365,7 @@
         const preferences = [row.committee_1, row.committee_2, row.committee_3].filter(Boolean);
         if (preferences.length) meta.appendChild(metaLine('Committees: ' + preferences.join(' · ')));
         if (row.camera_model) meta.appendChild(metaLine('Camera: ' + row.camera_model));
+        if (row.photo_path) meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg'));
 
         // Long-form text lives in a collapsed drawer so cards stay uniform and
         // scannable in the grid.
@@ -522,13 +599,13 @@
 
         input.addEventListener('change', () => {
             const next = input.value.trim();
-            // The column is NOT NULL, so clearing the field reverts instead of
-            // sending "" and failing the integer cast server-side.
-            if (!next) {
+            const num = Number(next);
+            // The column is NOT NULL and constrained to integer 1..500.
+            if (!next || !Number.isInteger(num) || num < 1 || num > 500) {
                 input.value = input.dataset.previous;
                 return;
             }
-            save(table, column, id, Number(next), input);
+            save(table, column, id, num, input);
         });
 
         input.dataset.previous = input.value;
@@ -536,6 +613,90 @@
 
         row.append(labelEl, input);
         return row;
+    }
+
+    function buildPhotoControl(path, downloadName) {
+        const wrap = document.createElement('div');
+        const row = document.createElement('div');
+        row.className = 'card-photo-row';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'photo-view-btn';
+        btn.textContent = 'View photo';
+
+        let previewImg = null;
+        let downloadLink = null;
+
+        btn.addEventListener('click', async () => {
+            if (previewImg) {
+                previewImg.hidden = !previewImg.hidden;
+                btn.textContent = previewImg.hidden ? 'View photo' : 'Hide photo';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Loading…';
+            try {
+                const { data, error } = await client.storage
+                    .from('application-photos')
+                    .createSignedUrl(path, 300);
+
+                if (error || !data || !data.signedUrl) {
+                    throw error || new Error('No signed URL');
+                }
+
+                downloadLink = document.createElement('a');
+                downloadLink.className = 'photo-download-link';
+                downloadLink.href = data.signedUrl;
+                downloadLink.target = '_blank';
+                downloadLink.rel = 'noopener noreferrer';
+                downloadLink.download = downloadName || 'photo.jpg';
+                downloadLink.textContent = 'Download';
+                row.appendChild(downloadLink);
+
+                previewImg = document.createElement('img');
+                previewImg.className = 'card-photo-preview';
+                previewImg.src = data.signedUrl;
+                previewImg.alt = downloadName || 'Applicant photo';
+                wrap.appendChild(previewImg);
+
+                btn.textContent = 'Hide photo';
+            } catch (err) {
+                console.error('photo signed url failed', err);
+                btn.textContent = 'Photo unavailable';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        row.appendChild(btn);
+        wrap.appendChild(row);
+        return wrap;
+    }
+
+    function buildBadgeCard(item) {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+
+        const name = document.createElement('div');
+        name.className = 'card-name';
+        name.textContent = item.name;
+
+        head.append(name, typePill(item.role));
+
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        if (item.created_at) {
+            meta.appendChild(metaLine(new Date(item.created_at).toLocaleString()));
+        }
+        meta.appendChild(buildPhotoControl(item.path, item.name));
+
+        card.append(head, meta);
+        return card;
     }
 
     function statusLabel(status) {
@@ -552,23 +713,37 @@
         // unchanged value every time the field lost focus.
         if (String(value) === String(previous ?? '')) return;
 
-        control.disabled = true;
-        const { error } = await client
-            .from(table)
-            .update({ [column]: value })
-            .eq('id', id);
-
-        control.disabled = !canEdit;
-
-        if (error) {
-            // RLS rejects viewers with a policy error. Say so plainly rather
-            // than surfacing the code, and put the control back.
+        function revertControl() {
             if (control.type === 'checkbox') {
                 control.checked = previous === control.dataset.onValue;
             } else {
                 control.value = previous ?? '';
             }
-            console.error('save failed', error);
+        }
+
+        control.disabled = true;
+        let error = null;
+        let updatedRows = null;
+
+        try {
+            const res = await client
+                .from(table)
+                .update({ [column]: value })
+                .eq('id', id)
+                .select('id');
+            error = res.error;
+            updatedRows = res.data;
+        } catch (err) {
+            error = err;
+        } finally {
+            control.disabled = !canEdit;
+        }
+
+        if (error || !updatedRows || updatedRows.length === 0) {
+            // RLS rejects viewers with a policy error. Say so plainly rather
+            // than surfacing the code, and put the control back.
+            revertControl();
+            console.error('save failed', error || 'no rows updated');
             alert('Could not save. You may not have permission, or the connection dropped.');
             return;
         }

@@ -7,17 +7,12 @@
 (() => {
     'use strict';
 
-    // Committees are deliberately absent until there is content for them; an
-    // empty section in the menu is worse than no section.
-    //
-    // The group registration has its own entry because it is the one form
-    // people arrive looking for: it opens the application hub with the group
-    // form already chosen.
     const I18N = {
         en: {
             nav: [
                 { href: 'home', label: 'Home' },
                 { href: 'apply', label: 'Apply' },
+                { href: 'home#committees', label: 'Committees' },
                 { href: 'home#team', label: 'Team' },
                 { href: 'home#faq', label: 'FAQ' },
                 { href: 'kvkk', label: 'Privacy' }
@@ -29,6 +24,7 @@
             nav: [
                 { href: 'home', label: 'Ana Sayfa' },
                 { href: 'apply', label: 'Başvuru' },
+                { href: 'home#committees', label: 'Komiteler' },
                 { href: 'home#team', label: 'Ekip' },
                 { href: 'home#faq', label: 'SSS' },
                 { href: 'kvkk', label: 'Gizlilik' }
@@ -149,10 +145,21 @@
 
     document.body.append(actions, drawer);
 
+    let lastFocused = null;
+
     function setOpen(open) {
+        if (open) {
+            lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }
         drawer.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
         document.body.classList.toggle('nav-open', open);
+        if (open) {
+            if (navAnchors[0]) navAnchors[0].focus();
+        } else if (lastFocused && lastFocused.isConnected) {
+            lastFocused.focus();
+            lastFocused = null;
+        }
     }
 
     toggle.addEventListener('click', () => setOpen(drawer.hidden));
@@ -168,7 +175,24 @@
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !drawer.hidden) setOpen(false);
+        if (drawer.hidden) return;
+        if (event.key === 'Escape') {
+            setOpen(false);
+            return;
+        }
+        if (event.key === 'Tab') {
+            const focusables = [...navAnchors, drawerEn, drawerTr].filter((el) => el.offsetParent !== null);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
     });
 
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -194,9 +218,13 @@
                     if (el.placeholder) el.placeholder = val;
                 } else {
                     const req = el.querySelector('.req');
+                    const icon = el.querySelector('i');
                     if (req) {
                         el.textContent = val + ' ';
                         el.appendChild(req);
+                    } else if (icon && el.childElementCount === 1) {
+                        el.textContent = val;
+                        el.appendChild(icon);
                     } else {
                         el.textContent = val;
                     }
@@ -204,12 +232,17 @@
             }
         });
 
+        document.querySelectorAll('[data-tr-aria][data-en-aria]').forEach((el) => {
+            const val = el.getAttribute('data-' + lang + '-aria');
+            if (val) el.setAttribute('aria-label', val);
+        });
+
         // 1. Home page
         const homeCta = document.querySelector('.stage-foot .cta');
         if (homeCta) {
             homeCta.textContent = isTr ? 'Başvur' : 'Apply';
         }
-        const stageDate = document.querySelector('.meta-card .meta-card-text, .stage-meta span:first-child');
+        const stageDate = document.querySelector('.meta-card .meta-card-text');
         if (stageDate) {
             stageDate.textContent = isTr ? '15–17 Ocak 2027' : '15–17 January 2027';
         }
@@ -237,6 +270,10 @@
                 document.title = isTr ? 'YKMUN - Ana Sayfa' : 'YKMUN - Home';
             } else if (/team/i.test(document.title) || document.title === 'YKMUN - Ekip') {
                 document.title = isTr ? 'YKMUN - Ekip' : 'YKMUN - Team';
+            } else if (/badge photo/i.test(document.title) || document.title === 'YKMUN - Yaka Kartı Fotoğrafı') {
+                document.title = isTr ? 'YKMUN - Yaka Kartı Fotoğrafı' : 'YKMUN - Badge Photo';
+            } else if (/apply \(test\)/i.test(document.title) || document.title === 'YKMUN - Başvuru (Test)') {
+                document.title = isTr ? 'YKMUN - Başvuru (Test)' : 'YKMUN - Apply (Test)';
             } else if (/appl/i.test(document.title) || document.title === 'YKMUN - Başvuru') {
                 document.title = isTr ? 'YKMUN - Başvuru' : 'YKMUN - Apply';
             }

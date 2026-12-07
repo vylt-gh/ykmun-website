@@ -8,9 +8,11 @@
 
     const slots = Array.from(document.querySelectorAll('.window'));
     const live = document.getElementById('countdown-text');
+    if (!slots.length && !live) return;
 
     let lastText = '';
     let lastLang = '';
+    let timerId = null;
 
     function midnight(date) {
         return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -33,13 +35,13 @@
             if (lastText !== 'done' || lastLang !== isTr) {
                 lastText = 'done';
                 lastLang = isTr;
-                live.textContent = isTr ? 'YKMUN başladı.' : 'YKMUN has begun.';
+                if (live) live.textContent = isTr ? 'YKMUN başladı.' : 'YKMUN has begun.';
             }
-            return;
+            return false;
         }
 
         const text = String(days);
-        if (text === lastText && lastLang === isTr) return;
+        if (text === lastText && lastLang === isTr) return true;
         lastText = text;
         lastLang = isTr;
 
@@ -51,16 +53,21 @@
             slot.textContent = padded[i];
         });
 
-        live.textContent = isTr
-            ? (days + ' gün kaldı.')
-            : (days + (days === 1 ? ' day left.' : ' days left.'));
+        if (live) {
+            live.textContent = isTr
+                ? (days + ' gün kaldı.')
+                : (days + (days === 1 ? ' day left.' : ' days left.'));
+        }
+        return true;
     }
 
     function tick() {
-        render(new Date());
-        // Re-check on the next minute: the figure only changes at midnight, but
-        // this keeps the page correct after a sleep or a clock change.
-        setTimeout(tick, 60000 - (Date.now() % 60000));
+        clearTimeout(timerId);
+        if (render(new Date())) {
+            // Re-check on the next minute: the figure only changes at midnight, but
+            // this keeps the page correct after a sleep or a clock change.
+            timerId = setTimeout(tick, 60000 - (Date.now() % 60000));
+        }
     }
 
     window.addEventListener('ykmun:lang', () => {
