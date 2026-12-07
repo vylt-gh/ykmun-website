@@ -223,8 +223,7 @@
                         el.textContent = val + ' ';
                         el.appendChild(req);
                     } else if (icon && el.childElementCount === 1) {
-                        el.textContent = val;
-                        el.appendChild(icon);
+                        icon.textContent = val;
                     } else {
                         el.textContent = val;
                     }

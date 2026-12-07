@@ -404,7 +404,7 @@ textarea:-webkit-autofill {
    separated by a rule and opens with a disclaimer rather than sitting beside
    the Turkish text as an equal. Its sections are h3 under the translation's
    own h2 heading, hence the shared look. */
-.lang-sep {
+hr.lang-sep {
     margin: clamp(34px, 8vmin, 64px) 0 clamp(26px, 6vmin, 44px);
     border: 0;
     border-top: 1px solid rgba(242, 236, 224, 0.16);
