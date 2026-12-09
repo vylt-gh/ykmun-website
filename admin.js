@@ -373,10 +373,10 @@
             ['Experience', row.experience],
             ['Motivation', row.motivation],
             ['Notes', row.notes],
-            ['Scenario 1', row.trainee_q1],
-            ['Scenario 2', row.trainee_q2],
-            ['Scenario 3', row.trainee_q3],
-            ['Scenario 4 (Crisis)', row.trainee_q4]
+            ['Question 1', row.trainee_q1],
+            ['Question 2', row.trainee_q2],
+            ['Question 3', row.trainee_q3],
+            ['Question 4', row.trainee_q4]
         ].filter(([, val]) => Boolean(val));
 
         let detailsEl = null;

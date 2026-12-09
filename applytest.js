@@ -11,6 +11,7 @@
             committees: true,
             camera: false,
             motivation: true,
+            experience: true,
             delegateProfile: true,
             trainee: false
         },
@@ -23,6 +24,7 @@
             committees: false,
             camera: false,
             motivation: false,
+            experience: false,
             delegateProfile: false,
             trainee: false
         },
@@ -35,6 +37,7 @@
             committees: false,
             camera: true,
             motivation: false,
+            experience: false,
             delegateProfile: false,
             trainee: false
         },
@@ -46,8 +49,9 @@
             type: 'trainee',
             committees: false,
             camera: false,
-            motivation: false,
-            delegateProfile: false,
+            motivation: true,
+            experience: true,
+            delegateProfile: true,
             trainee: true
         },
         group: {
@@ -59,6 +63,7 @@
             committees: false,
             camera: false,
             motivation: false,
+            experience: false,
             delegateProfile: false,
             trainee: false
         }
@@ -100,14 +105,10 @@
     const DELEGATE_REQUIRED_IDS = [
         'f-birth-date',
         'f-gender',
-        'f-school',
-        'f-experience',
-        'f-motivation',
-        'f-committee-1',
-        'f-committee-2',
-        'f-committee-3'
+        'f-school'
     ];
-    const TRAINEE_REQUIRED_IDS = ['f-trainee-q1', 'f-trainee-q2', 'f-trainee-q3'];
+    const COMMITTEE_IDS = ['f-committee-1', 'f-committee-2', 'f-committee-3'];
+    const TRAINEE_REQUIRED_IDS = ['f-trainee-q1', 'f-trainee-q2', 'f-trainee-q3', 'f-trainee-q4'];
 
     const doneEl = document.getElementById('done');
     const doneTitle = document.getElementById('done-title');
@@ -277,7 +278,7 @@
         if (birthDateEl) birthDateEl.hidden = !config.delegateProfile;
         if (genderEl) genderEl.hidden = !config.delegateProfile;
         if (schoolEl) schoolEl.hidden = !config.delegateProfile;
-        if (experienceEl) experienceEl.hidden = !config.delegateProfile;
+        if (experienceEl) experienceEl.hidden = !config.experience;
         if (notesEl) notesEl.hidden = !config.delegateProfile;
         if (traineeEl) traineeEl.hidden = !config.trainee;
 
@@ -285,10 +286,18 @@
             const el = document.getElementById(id);
             if (el) el.required = Boolean(config.delegateProfile);
         }
+        for (const id of COMMITTEE_IDS) {
+            const el = document.getElementById(id);
+            if (el) el.required = Boolean(config.committees);
+        }
         for (const id of TRAINEE_REQUIRED_IDS) {
             const el = document.getElementById(id);
             if (el) el.required = Boolean(config.trainee);
         }
+        const motivationInput = document.getElementById('f-motivation');
+        if (motivationInput) motivationInput.required = Boolean(config.motivation);
+        const experienceInput = document.getElementById('f-experience');
+        if (experienceInput) experienceInput.required = Boolean(config.experience);
         const cameraInput = document.getElementById('f-camera');
         if (cameraInput) cameraInput.required = Boolean(config.camera);
 
