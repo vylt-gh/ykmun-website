@@ -131,6 +131,7 @@
         experience: 'f-experience',
         motivation: 'f-motivation',
         notes: 'f-notes',
+        camera_model: 'f-camera',
         trainee_q1: 'f-trainee-q1',
         trainee_q2: 'f-trainee-q2',
         trainee_q3: 'f-trainee-q3',
@@ -317,6 +318,8 @@
             const el = document.getElementById(id);
             if (el) el.required = Boolean(config.trainee);
         }
+        const cameraInput = document.getElementById('f-camera');
+        if (cameraInput) cameraInput.required = Boolean(config.camera);
 
         personButton.textContent = t(config.button);
         groupButton.textContent = t(config.button);
@@ -563,14 +566,6 @@
                 if (!el) continue;
                 const value = el.value.trim();
                 if (value) payload[key] = value;
-            }
-        }
-
-        if (role && role.camera) {
-            const el = document.getElementById('f-camera');
-            if (el) {
-                const value = el.value.trim();
-                if (value) payload.camera_model = value;
             }
         }
 

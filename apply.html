@@ -130,9 +130,9 @@
             </div>
 
             <div class="row">
-                <label for="f-phone" data-en="Phone" data-tr="Telefon">Phone</label>
+                <label for="f-phone" data-en="Phone" data-tr="Telefon">Phone <span class="req" aria-hidden="true">*</span></label>
                 <input type="tel" id="f-phone" name="phone" autocomplete="tel"
-                       maxlength="40">
+                       required maxlength="40">
                 <p class="err" data-err-for="f-phone" role="alert"></p>
             </div>
 
@@ -199,7 +199,7 @@
             </fieldset>
 
             <div class="row" id="row-camera" hidden>
-                <label for="f-camera" data-en="Camera model" data-tr="Kamera modeli">Camera model</label>
+                <label for="f-camera" data-en="Camera model" data-tr="Kamera modeli">Camera model <span class="req" aria-hidden="true">*</span></label>
                 <input type="text" id="f-camera" name="camera_model" autocomplete="off"
                        maxlength="120">
                 <p class="err" data-err-for="f-camera" role="alert"></p>
