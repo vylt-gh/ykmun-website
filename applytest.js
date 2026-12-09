@@ -97,7 +97,16 @@
     const notesEl = document.getElementById('row-notes');
     const traineeEl = document.getElementById('row-trainee');
 
-    const DELEGATE_REQUIRED_IDS = ['f-birth-date', 'f-gender', 'f-school'];
+    const DELEGATE_REQUIRED_IDS = [
+        'f-birth-date',
+        'f-gender',
+        'f-school',
+        'f-experience',
+        'f-motivation',
+        'f-committee-1',
+        'f-committee-2',
+        'f-committee-3'
+    ];
     const TRAINEE_REQUIRED_IDS = ['f-trainee-q1', 'f-trainee-q2', 'f-trainee-q3'];
 
     const doneEl = document.getElementById('done');
@@ -407,26 +416,44 @@
                 : 'Invalid T.C. Identity Number. It must be 11 digits and pass the checksum.');
         }
 
-        const seen = new Set();
-        let repeated = null;
-        for (const id of ['f-committee-1', 'f-committee-2', 'f-committee-3']) {
-            const el = document.getElementById(id);
-            const value = el ? el.value : '';
-            if (!value) continue;
-            if (seen.has(value) && !repeated) repeated = id;
-            seen.add(value);
-        }
-        if (repeated) {
-            const err = document.getElementById('err-committees');
-            if (err) {
-                err.textContent = isTr()
-                    ? 'Aynı komiteyi birden fazla kez seçemezsiniz.'
-                    : 'You cannot select the same committee more than once.';
+        if (role && role.committees) {
+            const seen = new Set();
+            const missing = [];
+            let repeated = null;
+            for (const id of ['f-committee-1', 'f-committee-2', 'f-committee-3']) {
+                const el = document.getElementById(id);
+                const value = el ? el.value : '';
+                if (!value) {
+                    missing.push(el);
+                    continue;
+                }
+                if (seen.has(value) && !repeated) repeated = id;
+                seen.add(value);
             }
-            const el = document.getElementById(repeated);
-            if (el) {
-                el.classList.add('is-invalid');
-                markBad(el);
+            for (const el of missing) {
+                if (el) {
+                    el.classList.add('is-invalid');
+                    markBad(el);
+                }
+            }
+            if (repeated) {
+                const el = document.getElementById(repeated);
+                if (el) {
+                    el.classList.add('is-invalid');
+                    markBad(el);
+                }
+            }
+            if (repeated || missing.length) {
+                const err = document.getElementById('err-committees');
+                if (err) {
+                    err.textContent = repeated
+                        ? (isTr()
+                            ? 'Aynı komiteyi birden fazla kez seçemezsiniz.'
+                            : 'You cannot select the same committee more than once.')
+                        : (isTr()
+                            ? 'Lütfen üç komite tercihinizi de seçin.'
+                            : 'Please select all three committee preferences.');
+                }
             }
         }
 
