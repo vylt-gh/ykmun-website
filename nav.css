@@ -332,3 +332,13 @@ body.nav-open {
         transition: none;
     }
 }
+
+.site-footer {
+    position: relative;
+    z-index: 2;
+    padding: 0 16px 18px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: rgba(200, 210, 224, 0.55);
+}
