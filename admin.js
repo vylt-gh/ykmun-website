@@ -55,7 +55,8 @@
             placeholder: 'Search school, contact, email...',
             searchKeys: ['organisation', 'contact_name', 'email', 'group_type'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
-                'contact_name', 'email', 'headcount'],
+                'contact_name', 'email', 'headcount', 'member_emails',
+                'member_phones'],
             card: buildDelegationCard
         },
         badges: {
@@ -379,32 +380,7 @@
             ['Question 4', row.trainee_q4]
         ].filter(([, val]) => Boolean(val));
 
-        let detailsEl = null;
-        if (longFields.length) {
-            detailsEl = document.createElement('details');
-            detailsEl.className = 'card-details';
-
-            const summary = document.createElement('summary');
-            summary.className = 'card-details-toggle';
-            summary.textContent = 'Responses (' + longFields.length + ')';
-            detailsEl.appendChild(summary);
-
-            const body = document.createElement('div');
-            body.className = 'card-details-body';
-            for (const [label, val] of longFields) {
-                const block = document.createElement('div');
-                block.className = 'detail-block';
-                const lbl = document.createElement('span');
-                lbl.className = 'detail-label';
-                lbl.textContent = label;
-                const txt = document.createElement('p');
-                txt.className = 'detail-text';
-                txt.textContent = val;
-                block.append(lbl, txt);
-                body.appendChild(block);
-            }
-            detailsEl.appendChild(body);
-        }
+        const detailsEl = buildDetailsDrawer(longFields);
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
@@ -464,6 +440,12 @@
 
         for (const value of details) meta.appendChild(spanOf(value));
 
+        const memberFields = [
+            ['All member emails', row.member_emails],
+            ['All member phone numbers', row.member_phones]
+        ].filter(([, val]) => Boolean(val));
+        const detailsEl = buildDetailsDrawer(memberFields, 'Members');
+
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
@@ -474,8 +456,38 @@
             numberRow('delegations', 'Delegates', 'headcount', row.id, row.headcount)
         );
 
-        card.append(head, meta, actions);
+        card.append(head, meta);
+        if (detailsEl) card.appendChild(detailsEl);
+        card.appendChild(actions);
         return card;
+    }
+
+    function buildDetailsDrawer(fields, titlePrefix = 'Responses') {
+        if (!fields.length) return null;
+        const detailsEl = document.createElement('details');
+        detailsEl.className = 'card-details';
+
+        const summary = document.createElement('summary');
+        summary.className = 'card-details-toggle';
+        summary.textContent = titlePrefix + ' (' + fields.length + ')';
+        detailsEl.appendChild(summary);
+
+        const body = document.createElement('div');
+        body.className = 'card-details-body';
+        for (const [label, val] of fields) {
+            const block = document.createElement('div');
+            block.className = 'detail-block';
+            const lbl = document.createElement('span');
+            lbl.className = 'detail-label';
+            lbl.textContent = label;
+            const txt = document.createElement('p');
+            txt.className = 'detail-text';
+            txt.textContent = val;
+            block.append(lbl, txt);
+            body.appendChild(block);
+        }
+        detailsEl.appendChild(body);
+        return detailsEl;
     }
 
     function statusPill(value) {

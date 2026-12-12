@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="apply.css">
+    <link rel="stylesheet" href="photo-editor.css">
     <link rel="stylesheet" href="nav.css">
 </head>
 <body>
@@ -86,7 +87,7 @@
             </li>
             <li>
                 <button type="button" class="choose-card" data-role="group">
-                    <span class="choose-name" data-en="School or organisation" data-tr="Okul veya organizasyon">School or organisation</span>
+                    <span class="choose-name" data-en="Delegation" data-tr="Delegasyon">Delegation</span>
                 </button>
             </li>
         </ul>
@@ -285,6 +286,62 @@
                 </div>
             </div>
 
+            <!-- Photo upload + sticker editor -->
+            <div class="row photo-section" id="row-photo">
+                <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo <span class="req" aria-hidden="true">*</span></label>
+                <p class="hint" id="hint-photo"
+                   data-en="Upload a photo of yourself. It will be printed on your conference badge."
+                   data-tr="Kendi fotoğrafınızı yükleyin. Konferans yaka kartınıza basılacaktır.">Upload a photo of yourself. It will be printed on your conference badge.</p>
+
+                <input type="file" id="f-photo" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <div class="photo-dropzone" id="photo-dropzone" tabindex="0" role="button">
+                    <span class="photo-dropzone-icon" aria-hidden="true">+</span>
+                    <span class="photo-dropzone-title" data-en="Upload a photo" data-tr="Fotoğraf yükle">Upload a photo</span>
+                </div>
+
+                <div class="photo-editor" id="photo-editor" hidden>
+                    <div class="photo-toolbar">
+                        <button type="button" class="photo-btn" id="photo-change-btn" data-en="Change photo" data-tr="Fotoğrafı değiştir">Change photo</button>
+                        <button type="button" class="photo-btn photo-btn--danger" id="photo-remove-btn" data-en="Remove" data-tr="Kaldır">Remove</button>
+                        <button type="button" class="photo-btn" id="sticker-clear-btn" hidden data-en="Clear stickers" data-tr="Çıkartmaları temizle">Clear stickers</button>
+                    </div>
+
+                    <div class="photo-stage-wrap">
+                        <canvas id="photo-canvas" class="photo-canvas" aria-label="Photo with stickers"></canvas>
+                    </div>
+
+                    <div class="sticker-inspector" id="sticker-inspector" hidden>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-size" data-en="Size" data-tr="Boyut">Size</label>
+                            <input type="range" id="sticker-size" min="0.4" max="4" step="0.05" value="1">
+                        </div>
+                        <div class="sticker-inspector-row">
+                            <label for="sticker-rotate" data-en="Rotate" data-tr="Döndür">Rotate</label>
+                            <input type="range" id="sticker-rotate" min="-180" max="180" step="1" value="0">
+                        </div>
+                        <div class="sticker-inspector-actions">
+                            <button type="button" class="photo-btn" id="sticker-front-btn" data-en="Bring forward" data-tr="Öne getir">Bring forward</button>
+                            <button type="button" class="photo-btn" id="sticker-back-btn" data-en="Send to back" data-tr="Arkaya gönder">Send to back</button>
+                            <button type="button" class="photo-btn photo-btn--danger" id="sticker-delete-btn" data-en="Delete sticker" data-tr="Çıkartmayı sil">Delete sticker</button>
+                        </div>
+                    </div>
+
+                    <div class="sticker-tray-wrap">
+                        <span class="sticker-tray-label" data-en="Stickers" data-tr="Çıkartmalar">Stickers</span>
+                        <div class="sticker-text-bar">
+                            <input type="text" id="sticker-text-input" maxlength="40"
+                                   placeholder="Text or emoji…" data-en="Text or emoji…" data-tr="Metin veya emoji…">
+                            <input type="color" id="sticker-text-color" value="#f2ece0" aria-label="Text color">
+                            <button type="button" class="photo-btn" id="sticker-text-add" data-en="Add" data-tr="Ekle">Add</button>
+                        </div>
+                        <div class="sticker-tray" id="sticker-tray" role="list"></div>
+                    </div>
+                </div>
+
+                <p class="err" data-err-for="f-photo" role="alert"></p>
+            </div>
+
             <div class="row consent">
                 <input type="checkbox" id="f-consent" name="consent" required>
                 <label for="f-consent">
@@ -353,6 +410,22 @@
                 <p class="err" data-err-for="f-headcount" role="alert"></p>
             </div>
 
+            <div class="row">
+                <label for="f-member-emails" data-en="All member emails" data-tr="Tüm üye e-postaları">All member emails <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="f-member-emails" name="member_emails" rows="4" required maxlength="8000"
+                          placeholder="student1@school.com&#10;student2@school.com"></textarea>
+                <p class="hint" data-en="One email address per line." data-tr="Her satıra bir e-posta adresi yazın.">One email address per line.</p>
+                <p class="err" data-err-for="f-member-emails" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-member-phones" data-en="All member phone numbers" data-tr="Tüm üye telefon numaraları">All member phone numbers <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="f-member-phones" name="member_phones" rows="4" required maxlength="4000"
+                          placeholder="0555 000 00 00&#10;0555 111 11 11"></textarea>
+                <p class="hint" data-en="One phone number per line." data-tr="Her satıra bir telefon numarası yazın.">One phone number per line.</p>
+                <p class="err" data-err-for="f-member-phones" role="alert"></p>
+            </div>
+
             <p class="hint">
                 <span data-en="We use these details only to contact you about this delegation." data-tr="Bu bilgileri yalnızca bu delegasyon hakkında sizinle iletişime geçmek için kullanırız.">We use these details only to contact you about this delegation.</span>
                 <a href="kvkk" target="_blank" rel="noopener" data-en="Privacy notice" data-tr="Aydınlatma metni">Privacy notice</a>.
@@ -378,6 +451,11 @@
             <span class="done-email" id="done-email">the address you gave us</span>.
         </p>
 
+        <div class="done-photo-wrap" id="done-photo-wrap" hidden>
+            <img id="done-photo-img" class="done-photo-img" alt="Your submitted photo with stickers">
+            <a id="done-photo-download" class="photo-btn" download="ykmun-photo.jpg" data-en="Download photo" data-tr="Fotoğrafı indir">Download photo</a>
+        </div>
+
         <p class="done-contact">
             <span data-en="Questions? Write to" data-tr="Sorularınız için:">Questions? Write to</span> <a href="mailto:info@ykmun.org">info@ykmun.org</a>.
         </p>
@@ -390,6 +468,7 @@
 
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="photo-editor.js"></script>
 <script src="apply.js"></script>
 <script src="nav.js"></script>
 </body>

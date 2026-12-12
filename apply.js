@@ -123,6 +123,9 @@
     const doneEl = document.getElementById('done');
     const doneTitle = document.getElementById('done-title');
     const doneEmail = document.getElementById('done-email');
+    const donePhotoWrap = document.getElementById('done-photo-wrap');
+    const donePhotoImg = document.getElementById('done-photo-img');
+    const donePhotoDownload = document.getElementById('done-photo-download');
 
     // Which role is on screen. Null means the first screen is showing.
     let role = null;
@@ -159,7 +162,9 @@
         organisation: 'f-organisation',
         contact_name: 'f-contact',
         email: 'f-group-email',
-        headcount: 'f-headcount'
+        headcount: 'f-headcount',
+        member_emails: 'f-member-emails',
+        member_phones: 'f-member-phones'
     };
 
     const MAX_HEADCOUNT = 500;
@@ -266,6 +271,10 @@
         el.textContent = message;
         el.className = 'status status-error';
     }
+
+    // ---- photo & sticker system ------------------------------------------
+
+    const photoEditorCtrl = window.createPhotoEditor({ isTr });
 
     // ---- the first screen ------------------------------------------------
 
@@ -375,9 +384,19 @@
     // Replaces the form rather than resetting it. A cleared form left on screen
     // with a disabled button reads as "did that work?", which is the one thing
     // the screen after a submission must never ask.
-    function showDone(payload, title) {
+    function showDone(payload, title, photoDataUrl) {
         if (payload.email) doneEmail.textContent = payload.email;
         doneTitle.textContent = title;
+
+        if (donePhotoWrap && donePhotoImg && donePhotoDownload) {
+            if (photoDataUrl) {
+                donePhotoImg.src = photoDataUrl;
+                donePhotoDownload.href = photoDataUrl;
+                donePhotoWrap.hidden = false;
+            } else {
+                donePhotoWrap.hidden = true;
+            }
+        }
 
         setStatus(personStatus, '');
         setStatus(groupStatus, '');
@@ -522,6 +541,11 @@
                 ? 'Başvuru için açık rıza vermeniz gerekiyor.'
                 : 'You must give explicit consent to apply.');
         }
+
+        if (!photoEditorCtrl.hasPhoto()) {
+            photoEditorCtrl.setPhotoError(isTr() ? 'Lütfen bir fotoğraf yükleyin.' : 'Please upload a photo.');
+            markBad(photoEditorCtrl.getDropzone());
+        }
     }
 
     // Empty optional fields are omitted rather than sent as "", so the admin
@@ -545,14 +569,44 @@
     // The submit dance both forms share: disable the button, say what is
     // happening, and either replace the form with the confirmation screen or
     // say what went wrong.
-    async function send(form, table, payload, button, status, doneTitleText) {
+    async function send(form, table, payload, button, status, doneTitleText, exportedPhoto) {
         button.disabled = true;
         setStatus(status, isTr() ? 'Gönderiliyor…' : 'Submitting…');
 
         try {
-            const { error } = await client
+            if (exportedPhoto) {
+                if (!exportedPhoto.blob || !client || !client.storage) {
+                    fail(isTr()
+                        ? 'Fotoğraf hazırlanamadı. Lütfen tekrar deneyin.'
+                        : 'Could not prepare photo. Please try again.', status);
+                    button.disabled = false;
+                    return;
+                }
+                const safeEmail = (payload.email || 'applicant').replace(/[^a-z0-9._-]/gi, '_');
+                const path = `${Date.now()}-${safeEmail}.jpg`;
+                const { error: uploadErr } = await client.storage.from('application-photos').upload(path, exportedPhoto.blob, {
+                    contentType: 'image/jpeg',
+                    upsert: false
+                });
+                if (uploadErr) {
+                    console.error('photo upload failed', uploadErr);
+                    fail(isTr()
+                        ? 'Fotoğraf yüklenemedi. Lütfen tekrar deneyin.'
+                        : 'Could not upload photo. Please try again.', status);
+                    button.disabled = false;
+                    return;
+                }
+                payload.photo_path = path;
+            }
+
+            let { error } = await client
                 .from(table)
                 .insert(payload);
+
+            if (error && error.code === 'PGRST204' && payload.photo_path) {
+                const { photo_path: _omit, ...fallback } = payload;
+                ({ error } = await client.from(table).insert(fallback));
+            }
 
             if (error) {
                 // 23505 is the unique violation on email: the same address has
@@ -577,7 +631,7 @@
             }
 
             clearErrors(form);
-            showDone(payload, doneTitleText);
+            showDone(payload, doneTitleText, exportedPhoto ? exportedPhoto.dataUrl : null);
 
         } catch (err) {
             console.error('submit threw', err);
@@ -609,8 +663,10 @@
         payload.application_type = role ? role.type : 'delegate';
         payload.consent_at = new Date().toISOString();
         payload.consent_version = CONSENT_VERSION;
+
+        const exportedPhoto = await photoEditorCtrl.exportCompositedPhoto();
         await send(personForm, 'applications', payload, personButton, personStatus,
-            isTr() ? 'Başvuru alındı' : 'Application submitted');
+            isTr() ? 'Başvuru alındı' : 'Application submitted', exportedPhoto);
     });
 
     // ---- the group form ---------------------------------------------------
@@ -622,11 +678,12 @@
         const payload = collect(groupForm, GROUP_FIELDS);
 
         await send(groupForm, 'delegations', payload, groupButton, groupStatus,
-            isTr() ? 'Delegasyon kaydedildi' : 'Delegation submitted');
+            isTr() ? 'Delegasyon kaydedildi' : 'Delegation submitted', null);
     });
 
     // Language toggle updates on apply page
     window.addEventListener('ykmun:lang', () => {
+        photoEditorCtrl.syncLang();
         if (role) {
             formTitle.textContent = t(role.title);
             if (formNote) {
