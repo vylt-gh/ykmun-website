@@ -25,6 +25,7 @@
         const stickerTextColor = document.getElementById('sticker-text-color');
         const stickerTextAdd = document.getElementById('sticker-text-add');
         const stickerTray = document.getElementById('sticker-tray');
+        const stickerFileInput = document.getElementById('sticker-file-input');
 
         let loadedPhoto = null;
         let placedStickers = [];
@@ -184,25 +185,114 @@
             };
         }
 
+        function makeStickerChip(def) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sticker-chip';
+            btn.title = def.label;
+            btn.setAttribute('aria-label', def.label);
+            const img = document.createElement('img');
+            img.src = def.uri;
+            img.alt = def.label;
+            btn.appendChild(img);
+            btn.addEventListener('click', () => addSticker(def));
+            return btn;
+        }
+
         function buildStickerTray() {
             if (!stickerTray) return;
             stickerTray.textContent = '';
             for (const def of STICKERS) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'sticker-chip';
-                btn.title = def.label;
-                btn.setAttribute('aria-label', def.label);
-                const img = document.createElement('img');
-                img.src = def.uri;
-                img.alt = def.label;
-                btn.appendChild(img);
-                btn.addEventListener('click', () => addSticker(def));
-                stickerTray.appendChild(btn);
+                stickerTray.appendChild(makeStickerChip(def));
+            }
+            if (stickerFileInput) {
+                const uploadBtn = document.createElement('button');
+                uploadBtn.type = 'button';
+                uploadBtn.className = 'sticker-chip sticker-chip--upload';
+                uploadBtn.title = isTr() ? 'Özel görsel çıkartma yükle' : 'Upload custom image sticker';
+                uploadBtn.setAttribute('aria-label', uploadBtn.title);
+
+                const plus = document.createElement('span');
+                plus.className = 'sticker-chip-plus';
+                plus.setAttribute('aria-hidden', 'true');
+                plus.textContent = '+';
+
+                const lbl = document.createElement('span');
+                lbl.className = 'sticker-chip-label';
+                lbl.dataset.en = 'Image';
+                lbl.dataset.tr = 'Görsel';
+                lbl.textContent = isTr() ? 'Görsel' : 'Image';
+
+                uploadBtn.append(plus, lbl);
+                uploadBtn.addEventListener('click', () => stickerFileInput.click());
+                stickerTray.appendChild(uploadBtn);
             }
         }
 
         buildStickerTray();
+
+        function validateImageFile(file, inputEl) {
+            setPhotoError('');
+            if (!file) return false;
+            const validType = /^image\/(png|jpe?g|webp)$/i.test(file.type)
+                || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
+            if (!validType) {
+                if (inputEl) inputEl.value = '';
+                setPhotoError(isTr()
+                    ? 'Lütfen PNG, JPG veya WebP formatında bir fotoğraf seçin.'
+                    : 'Please choose a PNG, JPG, or WebP image.');
+                return false;
+            }
+            if (file.size > MAX_FILE_BYTES) {
+                if (inputEl) inputEl.value = '';
+                setPhotoError(isTr()
+                    ? 'Fotoğraf 15 MB sınırını aşıyor.'
+                    : 'Photo exceeds the 15 MB limit.');
+                return false;
+            }
+            return true;
+        }
+
+        function loadCustomStickerFile(file) {
+            if (!validateImageFile(file, stickerFileInput)) return;
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const natW = img.naturalWidth || img.width || 190;
+                const natH = img.naturalHeight || img.height || 190;
+                const scale = 190 / Math.max(natW, natH);
+                const def = {
+                    id: `custom-${Date.now()}`,
+                    label: file.name || 'Custom sticker',
+                    type: 'image',
+                    img,
+                    uri: objectUrl,
+                    baseW: Math.max(40, Math.round(natW * scale)),
+                    baseH: Math.max(40, Math.round(natH * scale))
+                };
+                if (stickerTray) {
+                    const uploadBtn = stickerTray.querySelector('.sticker-chip--upload');
+                    const chip = makeStickerChip(def);
+                    if (uploadBtn) stickerTray.insertBefore(chip, uploadBtn);
+                    else stickerTray.appendChild(chip);
+                }
+                addSticker(def);
+                if (stickerFileInput) stickerFileInput.value = '';
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                if (stickerFileInput) stickerFileInput.value = '';
+                setPhotoError(isTr() ? 'Çıkartma görseli yüklenemedi.' : 'Could not load that sticker image.');
+            };
+            img.src = objectUrl;
+        }
+
+        if (stickerFileInput) {
+            stickerFileInput.addEventListener('change', () => {
+                const file = stickerFileInput.files && stickerFileInput.files[0];
+                if (file) loadCustomStickerFile(file);
+            });
+        }
 
         function addCustomTextSticker() {
             if (!stickerTextInput) return;
@@ -226,24 +316,7 @@
         }
 
         function loadPhotoFile(file) {
-            setPhotoError('');
-            if (!file) return;
-            const validType = /^image\/(png|jpe?g|webp)$/i.test(file.type)
-                || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
-            if (!validType) {
-                if (photoInput) photoInput.value = '';
-                setPhotoError(isTr()
-                    ? 'Lütfen PNG, JPG veya WebP formatında bir fotoğraf seçin.'
-                    : 'Please choose a PNG, JPG, or WebP image.');
-                return;
-            }
-            if (file.size > MAX_FILE_BYTES) {
-                if (photoInput) photoInput.value = '';
-                setPhotoError(isTr()
-                    ? 'Fotoğraf 15 MB sınırını aşıyor.'
-                    : 'Photo exceeds the 15 MB limit.');
-                return;
-            }
+            if (!validateImageFile(file, photoInput)) return;
 
             const objectUrl = URL.createObjectURL(file);
             const img = new Image();

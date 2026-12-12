@@ -235,6 +235,24 @@
     pointer-events: none;
 }
 
+.sticker-chip--upload {
+    gap: 0.15em;
+    border-style: dashed;
+    border-color: rgba(215, 255, 250, 0.36);
+}
+
+.sticker-chip-plus {
+    font-size: 1.15em;
+    line-height: 1;
+    color: #eafffb;
+}
+
+.sticker-chip-label {
+    font-size: 0.7em;
+    letter-spacing: 0.03em;
+    color: rgba(242, 236, 224, 0.8);
+}
+
 .done-photo-wrap {
     display: grid;
     justify-items: center;

@@ -27,7 +27,8 @@
         </div>
         <div class="app-actions">
             <span class="user-badge" id="user-badge"></span>
-            <button class="submit outline" id="signout">Sign out</button>
+            <button type="button" class="submit outline" id="refresh">Refresh</button>
+            <button type="button" class="submit outline" id="signout">Sign out</button>
         </div>
     </header>
 
@@ -54,6 +55,7 @@
     <p class="readonly-note" id="readonly-note" hidden>
         Read-only — only the editor account can change these.
     </p>
+    <p class="save-error" id="save-error" role="alert" hidden></p>
 
     <div class="list" id="list"></div>
     <p class="empty" id="empty" style="display:none">No matching applications.</p>

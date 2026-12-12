@@ -3,6 +3,7 @@
 
     const app = document.getElementById('app');
     const userBadge = document.getElementById('user-badge');
+    const refreshBtn = document.getElementById('refresh');
     const signoutBtn = document.getElementById('signout');
     const searchInput = document.getElementById('search');
     const statusFilter = document.getElementById('status-filter');
@@ -10,6 +11,7 @@
     const emptyEl = document.getElementById('empty');
     const countEl = document.getElementById('count');
     const readonlyNote = document.getElementById('readonly-note');
+    const saveErrorEl = document.getElementById('save-error');
     const tabsEl = document.querySelector('.tabs');
 
     const STATUS_OPTIONS = [['pending', 'Pending'], ['accepted', 'Accepted'], ['rejected', 'Rejected']];
@@ -52,8 +54,9 @@
         delegations: {
             table: 'delegations',
             noun: ['delegation', 'delegations'],
-            placeholder: 'Search school, contact, email...',
-            searchKeys: ['organisation', 'contact_name', 'email', 'group_type'],
+            placeholder: 'Search school, contact, email, phone...',
+            searchKeys: ['organisation', 'contact_name', 'email', 'group_type',
+                'member_emails', 'member_phones'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'headcount', 'member_emails',
                 'member_phones'],
@@ -71,23 +74,27 @@
 
     const rows = { applications: [], delegations: [], badges: [] };
     const loadError = { applications: null, delegations: null, badges: null };
+    let badgesLoaded = false;
 
     let client;
     let canEdit = false;
     let view = 'applications';
 
     // ---- session --------------------------------------------------------
-    //
-    // No login form lives on this page. auth.js owns the prompt, and the two
-    // shared passwords are what decide the role; the panel only ever knows
-    // which of the two accounts signed in.
 
     let prompting = false;
-
-    // Signing out on purpose leaves the panel, so it must not be mistaken for
-    // a session that expired: the SIGNED_OUT event that follows is on the
-    // way out, not a request to sign back in.
     let leaving = false;
+    let saveErrTimer = null;
+
+    function showSaveError(msg) {
+        if (!saveErrorEl) return;
+        clearTimeout(saveErrTimer);
+        saveErrorEl.textContent = msg;
+        saveErrorEl.hidden = false;
+        saveErrTimer = setTimeout(() => {
+            saveErrorEl.hidden = true;
+        }, 5000);
+    }
 
     function promptLogin() {
         if (prompting) return;
@@ -95,14 +102,15 @@
         app.style.display = 'none';
         rows.applications = [];
         rows.delegations = [];
+        rows.badges = [];
+        badgesLoaded = false;
+        paintedKey = null;
 
         window.YKMUNAuth.openPrompt({
             onSuccess: async () => {
                 prompting = false;
                 await showApp();
             },
-            // Backing out of the prompt sends you back to the public site:
-            // there is no sign-in page to fall back to.
             onDismiss: () => {
                 prompting = false;
                 window.location.href = 'home';
@@ -110,8 +118,8 @@
         });
     }
 
-    async function showApp() {
-        const session = await window.YKMUNAuth.getSession();
+    async function showApp(existingSession) {
+        const session = existingSession || await window.YKMUNAuth.getSession();
 
         if (!session) {
             promptLogin();
@@ -141,7 +149,6 @@
             if (session) await showApp(session);
             else promptLogin();
         } catch (err) {
-            // Almost always the CDN script failing to load.
             console.error('supabase client init failed', err);
             app.style.display = 'block';
             emptyEl.textContent = 'Could not connect. Refresh the page and try again.';
@@ -149,13 +156,21 @@
             return;
         }
 
-        // A token that expires beyond recovery, or a sign-out in another tab,
-        // drops straight back to the prompt. A sign-out from this panel is
-        // on its way to the home page instead, and must not be interrupted.
         client.auth.onAuthStateChange((event) => {
             if (event === 'SIGNED_OUT' && !leaving) promptLogin();
         });
     })();
+
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', async () => {
+            refreshBtn.disabled = true;
+            try {
+                await loadAll(view === 'badges' || badgesLoaded);
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        });
+    }
 
     signoutBtn.addEventListener('click', async () => {
         leaving = true;
@@ -169,8 +184,10 @@
 
     // ---- data -----------------------------------------------------------
 
-    async function loadAll() {
-        await Promise.all(Object.keys(VIEWS).map(load));
+    async function loadAll(includeBadges = false) {
+        const targets = ['applications', 'delegations'];
+        if (includeBadges) targets.push('badges');
+        await Promise.all(targets.map(load));
         render();
     }
 
@@ -225,6 +242,7 @@
             const result = name === 'badges' ? await loadBadges() : await loadTable(name);
             loadError[name] = result.error || null;
             rows[name] = result.error ? [] : result.data;
+            if (name === 'badges' && !result.error) badgesLoaded = true;
             if (result.error) console.error('load ' + name + ' failed', result.error);
         } catch (err) {
             loadError[name] = err;
@@ -306,7 +324,7 @@
 
     // ---- tabs -----------------------------------------------------------
 
-    function setView(next) {
+    async function setView(next) {
         if (!VIEWS[next] || next === view) return;
         view = next;
 
@@ -318,6 +336,9 @@
 
         searchInput.placeholder = VIEWS[next].placeholder;
         statusFilter.disabled = next === 'badges';
+        if (next === 'badges' && !badgesLoaded) {
+            await load('badges');
+        }
         render();
     }
 
@@ -438,7 +459,7 @@
             details.push(row.headcount + (row.headcount === 1 ? ' delegate' : ' delegates'));
         }
 
-        for (const value of details) meta.appendChild(spanOf(value));
+        for (const value of details) meta.appendChild(metaLine(value));
 
         const memberFields = [
             ['All member emails', row.member_emails],
@@ -522,13 +543,21 @@
         return line;
     }
 
-    function spanOf(value) {
-        const span = document.createElement('span');
-        span.textContent = value;
-        return span;
-    }
-
     // ---- controls -------------------------------------------------------
+
+    function editRow(label, control, initialValue) {
+        const row = document.createElement('div');
+        row.className = 'edit-row';
+
+        const labelEl = document.createElement('label');
+        labelEl.textContent = label;
+
+        control.dataset.previous = initialValue;
+        control.disabled = !canEdit;
+
+        row.append(labelEl, control);
+        return row;
+    }
 
     function checkboxRow(table, label, column, id, checked, onValue, offValue) {
         const row = document.createElement('label');
@@ -553,12 +582,6 @@
     }
 
     function selectRow(table, label, column, id, value, options) {
-        const row = document.createElement('div');
-        row.className = 'edit-row';
-
-        const labelEl = document.createElement('label');
-        labelEl.textContent = label;
-
         const select = document.createElement('select');
         for (const [val, text] of options) {
             const option = document.createElement('option');
@@ -568,40 +591,18 @@
             select.appendChild(option);
         }
         select.addEventListener('change', () => save(table, column, id, select.value, select));
-
-        select.dataset.previous = value;
-        select.disabled = !canEdit;
-
-        row.append(labelEl, select);
-        return row;
+        return editRow(label, select, value);
     }
 
     function textRow(table, label, column, id, value) {
-        const row = document.createElement('div');
-        row.className = 'edit-row';
-
-        const labelEl = document.createElement('label');
-        labelEl.textContent = label;
-
         const input = document.createElement('input');
         input.type = 'text';
         input.value = value;
         input.addEventListener('change', () => save(table, column, id, input.value.trim(), input));
-
-        input.dataset.previous = value;
-        input.disabled = !canEdit;
-
-        row.append(labelEl, input);
-        return row;
+        return editRow(label, input, value);
     }
 
     function numberRow(table, label, column, id, value) {
-        const row = document.createElement('div');
-        row.className = 'edit-row';
-
-        const labelEl = document.createElement('label');
-        labelEl.textContent = label;
-
         const input = document.createElement('input');
         input.type = 'number';
         input.min = '1';
@@ -612,7 +613,6 @@
         input.addEventListener('change', () => {
             const next = input.value.trim();
             const num = Number(next);
-            // The column is NOT NULL and constrained to integer 1..500.
             if (!next || !Number.isInteger(num) || num < 1 || num > 500) {
                 input.value = input.dataset.previous;
                 return;
@@ -620,11 +620,7 @@
             save(table, column, id, num, input);
         });
 
-        input.dataset.previous = input.value;
-        input.disabled = !canEdit;
-
-        row.append(labelEl, input);
-        return row;
+        return editRow(label, input, input.value);
     }
 
     function buildPhotoControl(path, downloadName) {
@@ -638,7 +634,6 @@
         btn.textContent = 'View photo';
 
         let previewImg = null;
-        let downloadLink = null;
 
         btn.addEventListener('click', async () => {
             if (previewImg) {
@@ -652,13 +647,13 @@
             try {
                 const { data, error } = await client.storage
                     .from('application-photos')
-                    .createSignedUrl(path, 300);
+                    .createSignedUrl(path, 3600);
 
                 if (error || !data || !data.signedUrl) {
                     throw error || new Error('No signed URL');
                 }
 
-                downloadLink = document.createElement('a');
+                const downloadLink = document.createElement('a');
                 downloadLink.className = 'photo-download-link';
                 downloadLink.href = data.signedUrl;
                 downloadLink.target = '_blank';
@@ -676,7 +671,7 @@
                 btn.textContent = 'Hide photo';
             } catch (err) {
                 console.error('photo signed url failed', err);
-                btn.textContent = 'Photo unavailable';
+                btn.textContent = 'Photo unavailable (retry)';
             } finally {
                 btn.disabled = false;
             }
@@ -756,7 +751,7 @@
             // than surfacing the code, and put the control back.
             revertControl();
             console.error('save failed', error || 'no rows updated');
-            alert('Could not save. You may not have permission, or the connection dropped.');
+            showSaveError('Could not save. You may not have permission, or the connection dropped.');
             return;
         }
 

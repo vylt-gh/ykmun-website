@@ -288,7 +288,7 @@
 
             <!-- Photo upload + sticker editor -->
             <div class="row photo-section" id="row-photo">
-                <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo <span class="req" aria-hidden="true">*</span></label>
+                <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo</label>
                 <p class="hint" id="hint-photo"
                    data-en="Upload a photo of yourself. It will be printed on your conference badge."
                    data-tr="Kendi fotoğrafınızı yükleyin. Konferans yaka kartınıza basılacaktır.">Upload a photo of yourself. It will be printed on your conference badge.</p>
@@ -336,6 +336,7 @@
                             <button type="button" class="photo-btn" id="sticker-text-add" data-en="Add" data-tr="Ekle">Add</button>
                         </div>
                         <div class="sticker-tray" id="sticker-tray" role="list"></div>
+                        <input type="file" id="sticker-file-input" accept="image/png,image/jpeg,image/webp" hidden>
                     </div>
                 </div>
 
