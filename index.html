@@ -3,14 +3,732 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="0; url=home">
-    <link rel="canonical" href="home">
-    <title>YKMUN</title>
-    <script>
-        location.replace('home' + location.search + location.hash);
-    </script>
+    <meta name="theme-color" content="#011744">
+    <title>YKMUN - Home</title>
+    <meta name="description" content="Apply to YKMUN. Follow the countdown to the conference.">
+    <link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="team.css">
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-    <p>Redirecting to <a href="home">home</a>…</p>
+
+<div class="sky" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<a class="emblem" href="/" aria-label="YKMUN Home Page" data-en-aria="YKMUN Home Page" data-tr-aria="YKMUN Ana Sayfa">
+    <img src="icon.png" alt="YKMUN Logo" width="256" height="256">
+</a>
+
+<main>
+
+    <section class="stage">
+
+        <div class="counter">
+            <img class="counter-plate" src="counter.webp" alt="Countdown to YKMUN"
+                 width="1556" height="2783" fetchpriority="high">
+
+            <!-- Staff entrance, sitting over the YKMUN text on the counter and
+                 invisible until pressed 5 times. Deliberately unnamed in the
+                 page: no label, no icon, no hover state. See auth.js for what
+                 it opens, and note that the hiding is not the security — the
+                 password is. -->
+            <button class="secret" id="staff-entry" type="button"
+                    tabindex="-1" aria-hidden="true"></button>
+
+            <div class="windows" aria-hidden="true">
+                <span class="window" data-slot="0"></span>
+                <span class="window" data-slot="1"></span>
+                <span class="window" data-slot="2"></span>
+            </div>
+
+            <p class="sr-only" id="countdown-text" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="stage-foot">
+            <a class="cta" href="apply" data-en="Apply" data-tr="Başvur">Apply</a>
+
+            <div class="meta-cards">
+                <!-- Date Card -->
+                <div class="meta-card">
+                    <span class="meta-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </span>
+                    <span class="meta-card-text" data-en="15–17 January 2027" data-tr="15–17 Ocak 2027">15–17 January 2027</span>
+                </div>
+
+                <!-- Venue Card -->
+                <a class="meta-card meta-card--link" href="https://maps.app.goo.gl/XDfCmxwiApfX4buA8" target="_blank" rel="noopener noreferrer" title="Özel Yönelt Koleji, Menteşe, Muğla" aria-label="Location: Yönelt Koleji, Muğla (opens Google Maps)" data-en-aria="Location: Yönelt Koleji, Muğla (opens Google Maps)" data-tr-aria="Konum: Yönelt Koleji, Muğla (Google Haritalar'da açılır)">
+                    <span class="meta-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </span>
+                    <span class="meta-card-text">Yönelt Koleji, Muğla</span>
+                    <span class="meta-card-link-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                            <polyline points="7 7 17 7 17 17"></polyline>
+                        </svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <a class="scroll-cue" href="#letter" aria-label="Scroll down" data-en-aria="Scroll down" data-tr-aria="Aşağı kaydır">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </a>
+
+    </section>
+
+    <section class="page" id="letter">
+        <article class="letter-card">
+            <p class="letter-eyebrow" data-en="Welcome Letter" data-tr="Hoş Geldiniz Mektubu">Welcome Letter</p>
+            <h2 class="letter-title" data-en="From the Secretary-General" data-tr="Genel Sekreter'den">From the Secretary-General</h2>
+
+            <div class="letter-body">
+                <p data-en="Esteemed Delegates, Advisors and Guests,"
+                   data-tr="Değerli Delegeler, Danışmanlar ve Misafirler,">Esteemed Delegates, Advisors and Guests,</p>
+
+                <p data-en="My name is Teoman Elçi, and I am proud to serve as the Secretary-General of YKMUN '27."
+                   data-tr="Ben Teoman Elçi; YKMUN '27'nin Genel Sekreteri olarak görev yapmaktan gurur duyuyorum.">My name is Teoman Elçi, and I am proud to serve as the Secretary-General of YKMUN '27.</p>
+
+                <p data-en="What makes this role special to me is that MUN conferences in Muğla are growing fast, and I get to be a part of that growth."
+                   data-tr="Bu görevi benim için özel kılan şey, Muğla'daki MUN konferanslarının hızla büyümesi ve benim de bu büyümenin bir parçası olabilmem.">What makes this role special to me is that MUN conferences in Muğla are growing fast, and I get to be a part of that growth.</p>
+
+                <p data-en="Let me tell you about my very first MUN. It was time for opening speeches, and even after several workshops on procedure, I was nervous and felt like I knew nothing. When my turn came, I asked, in Turkish, what I was supposed to say. The chairs reminded me not to speak Turkish. I apologized, in Turkish, and sat down."
+                   data-tr="Size ilk MUN deneyimimden bahsedeyim. Açılış konuşmaları zamanı gelmişti ve prosedür üzerine birkaç atölyeye katılmış olmama rağmen gergindim, hiçbir şey bilmiyormuşum gibi hissediyordum. Sıram geldiğinde Türkçe olarak ne söylemem gerektiğini sordum. Başkanlar Türkçe konuşmamam gerektiğini hatırlattı. Türkçe özür dileyip yerime oturdum.">Let me tell you about my very first MUN. It was time for opening speeches, and even after several workshops on procedure, I was nervous and felt like I knew nothing. When my turn came, I asked, in Turkish, what I was supposed to say. The chairs reminded me not to speak Turkish. I apologized, in Turkish, and sat down.</p>
+
+                <p data-en="So if you are a first-timer who is scared of forgetting your opening speech, I can promise you this: it has happened before, and that delegate is now writing this letter."
+                   data-tr="Dolayısıyla açılış konuşmanızı unutmaktan korkan bir ilk kez katılımcıysanız size şunu garanti edebilirim: bu daha önce de yaşandı ve o delege şu anda bu mektubu yazıyor.">So if you are a first-timer who is scared of forgetting your opening speech, I can promise you this: it has happened before, and that delegate is now writing this letter.</p>
+
+                <p class="letter-signoff" data-en="Yours faithfully," data-tr="Saygılarımla,">Yours faithfully,</p>
+            </div>
+
+            <footer class="letter-sig">
+                <p class="letter-name">Teoman Elçi</p>
+                <p class="letter-role" data-en="Secretary-General of YKMUN '27" data-tr="YKMUN '27 Genel Sekreteri">Secretary-General of YKMUN '27</p>
+            </footer>
+        </article>
+    </section>
+
+    <section class="page" id="committees">
+
+        <header class="head">
+            <h1 data-en="Our Committees" data-tr="Komitelerimiz">Our Committees</h1>
+            <p class="note" data-en="Seven committees across general assemblies, specialized agencies, and crisis." data-tr="Genel kurul, uzmanlık ve kriz komiteleriyle yedi komite.">Seven committees across general assemblies, specialized agencies, and crisis.</p>
+        </header>
+
+        <div class="committees-grid">
+            <article class="committee-card">
+                <img src="committees/undp.jpg" alt="UNDP" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
+                    <h2 class="committee-title">UNDP</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation."
+                           data-tr="Birleşmiş Milletler Kalkınma Programı (UNDP), yoksulluğun azaltılması, sürdürülebilirlik ve uluslararası iş birliğine odaklanarak küresel kalkınma sorunlarını ele alır.">The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Elif Sude Gök</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/unhrc.jpg" alt="UNHRC" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
+                    <h2 class="committee-title">UNHRC</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide."
+                           data-tr="Birleşmiş Milletler İnsan Hakları Konseyi (UNHRC), dünya genelinde temel insan haklarını ve özgürlükleri teşvik etmek ve korumak için çalışır.">The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Duru Tonguç</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Parla Turhan</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/ilo.jpg" alt="ILO" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
+                    <h2 class="committee-title">ILO</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide."
+                           data-tr="Uluslararası Çalışma Örgütü (ILO), dünya genelinde çalışma hakları, istihdam standartları, sosyal adalet ve insana yakışır çalışma koşullarına odaklanır.">The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Ezgi Naz Sultanoğlu</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/aegis.jpg" alt="AEGIS" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Specialized Committee" data-tr="Uzmanlık Komitesi">Specialized Committee</span>
+                    <h2 class="committee-title">AEGIS</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization."
+                           data-tr="AEGIS, küresel bir felaket durumunda insan yaşamını korumak için tasarlanmış gizli bir projedir. Temel amacı insanlığın hayatta kalmasını sağlamak ve medeniyetin yeniden inşasını desteklemektir.">AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Melih Erdem Yazgan</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Dila Alper</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/j-disec.jpg" alt="J-DISEC" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Junior General Assembly" data-tr="Junior Genel Kurul">Junior General Assembly</span>
+                    <h2 class="committee-title">J-DISEC</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats."
+                           data-tr="DISEC, Birleşmiş Milletler Genel Kurulu'nun Birinci Komitesi'dir. Silahsızlanma, silahların kontrolü ve küresel güvenlik tehditlerinin önlenmesi dahil üzere uluslararası barış ve güvenlikle ilgili konuları ele alır.">DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Yuşa Karakaya</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card">
+                <img src="committees/ebu.jpg" alt="EBU" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Specialized Committee" data-tr="Uzmanlık Komitesi">Specialized Committee</span>
+                    <h2 class="committee-title">EBU</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest."
+                           data-tr="Avrupa Yayın Birliği (EBU), uluslararası yayıncılık faaliyetlerini koordine eden ve Eurovision Şarkı Yarışması dahil büyük etkinlikler düzenleyen kamu hizmeti medya kuruluşları birliğidir.">The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Masal Bozkurt</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Ata Karakaya</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Deniz Özsoy</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+
+            <article class="committee-card committee-card--wide">
+                <img src="committees/ankara-savasi.jpg" alt="Ankara Savaşı" loading="lazy" decoding="async">
+                <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Joint Crisis Committee" data-tr="Müşterek Kriz Komitesi">Joint Crisis Committee</span>
+                    <h2 class="committee-title" data-en="BATTLE OF ANKARA" data-tr="ANKARA SAVAŞI">ANKARA SAVAŞI</h2>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The Battle of Ankara (1402) was a pivotal historical conflict fought between the Ottoman Empire and the Timurid Empire, marking a turning point in Anatolian history."
+                           data-tr="Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.">Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Toprak Boyraz</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Murat Kağan Türkmen</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Crisis Team Member" data-tr="Kriz Ekip Üyesi">Crisis Team Member</span>
+                                <span class="committee-board-name">Yağmur Kepenek</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
+                </div>
+            </article>
+        </div>
+
+    </section>
+
+    <section class="page" id="team">
+
+        <header class="head">
+            <h1>Our Team</h1>
+            <p class="note">The people behind YKMUN.</p>
+        </header>
+
+        <div class="team-actions">
+            <button type="button" class="team-toggle-all" id="team-toggle-all" aria-expanded="false" data-en="Expand all" data-tr="Tümünü aç">Expand all</button>
+        </div>
+
+        <details class="dept" id="exec">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Executive Board" data-tr="Yönetim Kurulu">Executive Board</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Leading the conference from vision to execution, our Executive Board oversees every committee, academic decision, and operational detail to bring YKMUN to life.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/teoman-elci.jxl" type="image/jxl">
+                            <img src="team/teoman-elci.jpg" alt="Teoman Elçi"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Teoman Elçi</p>
+                        <p class="member-role">Secretary General</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/yalin-deniz-ari.jxl" type="image/jxl">
+                            <img src="team/yalin-deniz-ari.jpg" alt="Yalın Deniz Arı"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Yalın Deniz Arı</p>
+                        <p class="member-role">Academic Advisor</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/beray-otcu.jxl" type="image/jxl">
+                            <img src="team/beray-otcu.jpg" alt="Beray Otçu"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Beray Otçu</p>
+                        <p class="member-role">Director General</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/derin-serafettinoglu.jxl" type="image/jxl">
+                            <img src="team/derin-serafettinoglu.jpg" alt="Derin Şerafettinoğlu"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Derin Şerafettinoğlu</p>
+                        <p class="member-role">Deputy Director General</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/idil-gul.jxl" type="image/jxl">
+                            <img src="team/idil-gul.jpg" alt="İdil Gül"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">İdil Gül</p>
+                        <p class="member-role">Deputy Secretary General</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/ibrahim-topuksak.jxl" type="image/jxl">
+                            <img src="team/ibrahim-topuksak.jpg" alt="İbrahim Topuksak"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">İbrahim Topuksak</p>
+                        <p class="member-role">Deputy Director General</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <hr class="team-sep">
+        <details class="dept" id="admin">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Admin" data-tr="Admin">Admin</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Need anything during the conference? They'll be there to help before you even have to ask! While you enjoy an unforgettable conference experience and make memories to cherish, they work behind the scenes to make sure everything runs smoothly and seamlessly. With their hardworking team and the leaders guiding them, they strive every day to make your experience even better. They are the unsung heroes of our conference and the backbone of our organization.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/alaz-ada-ozturk.jxl" type="image/jxl">
+                            <img src="team/alaz-ada-ozturk.jpg" alt="Alaz Ada Öztürk"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Alaz Ada Öztürk</p>
+                        <p class="member-role">Head of Admin</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/oyku-ela-navruz.jxl" type="image/jxl">
+                            <img src="team/oyku-ela-navruz.jpg" alt="Öykü Ela Navruz"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Öykü Ela Navruz</p>
+                        <p class="member-role">Deputy Head of Admin</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="finance">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Finance" data-tr="Finans">Finance</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Meet the people who prove that finance is about much more than numbers: it's about leadership, strategy, and success! With their sharp attention to detail, dedication, and strong sense of responsibility, they work tirelessly to ensure that every plan is built on a solid foundation. Always striving to make every goal achievable and sustainable, their endless effort and support play a vital role in bringing our conference to life.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/zeliha-koyneksiz.jxl" type="image/jxl">
+                            <img src="team/zeliha-koyneksiz.jpg" alt="Zeliha Köyneksiz"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Zeliha Köyneksiz</p>
+                        <p class="member-role">Co-Head of Finance</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/ata-deniz-ozsoy.jxl" type="image/jxl">
+                            <img src="team/ata-deniz-ozsoy.jpg" alt="Ata Deniz Özsoy"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Ata Deniz Özsoy</p>
+                        <p class="member-role">Co-Head of Finance</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/cinar-ertun.jxl" type="image/jxl">
+                            <img src="team/cinar-ertun.jpg" alt="Çınar Ertun"
+                                 width="896" height="1200" loading="lazy">
+                        </picture>
+                        <p class="member-name">Çınar Ertun</p>
+                        <p class="member-role">Deputy Head of Finance</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="it">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="IT" data-tr="IT">IT</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Behind every seamless experience lies a brilliant mind working tirelessly to make it happen! With technical expertise, creativity, and a passion for innovation, our IT Heads ensure that every detail works flawlessly. From solving unexpected challenges to keeping everything running smoothly, they're always one step ahead, making sure nothing stands in the way of an unforgettable conference experience.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/efe-tahca.jxl" type="image/jxl">
+                            <img src="team/efe-tahca.jpg" alt="Efe Tahça"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Efe Tahça</p>
+                        <p class="member-role">Co-Head of IT</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/toprak-dere.jxl" type="image/jxl">
+                            <img src="team/toprak-dere.jpg" alt="Toprak Dere"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Toprak Dere</p>
+                        <p class="member-role">Co-Head of IT</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="public-relations">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Public Relations" data-tr="Halkla İlişkiler">Public Relations</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Do you have a question or need help? They're always just one step away! The unsung heroes behind every perfectly organized moment, they take our conference to the next level with their team spirit and experience. With their energy, warmth, and dedication, they're always ready to solve your problems and make sure everything runs smoothly. Working tirelessly to create a flawless conference, they're here for you whenever you need them!</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/lal-carikoglu.jxl" type="image/jxl">
+                            <img src="team/lal-carikoglu.jpg" alt="Lâl Çarıkoğlu"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Lâl Çarıkoğlu</p>
+                        <p class="member-role">Co-Head of Public Relations</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/esma-akcin.jxl" type="image/jxl">
+                            <img src="team/esma-akcin.jpg" alt="Esma Akçin"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Esma Akçin</p>
+                        <p class="member-role">Co-Head of Public Relations</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/gulsah-topal.jxl" type="image/jxl">
+                            <img src="team/gulsah-topal.jpg" alt="Gülşah Topal"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Gülşah Topal</p>
+                        <p class="member-role">Deputy Head of Public Relations</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="media">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Media" data-tr="Medya">Media</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Meet the creative face of our conference! With their talent, unique perspective, and inspiring vision, they work tirelessly to capture our most unforgettable moments. Every detail matters to them, and their dedication ensures that the spirit of our conference is reflected in every frame. Thanks to their creativity and passion, we're ready to create memories worth sharing over and over again!</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/doruk-boyaci.jxl" type="image/jxl">
+                            <img src="team/doruk-boyaci.jpg" alt="Doruk Boyacı"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Doruk Boyacı</p>
+                        <p class="member-role">Co-Head of Media</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/masal-cenikli.jxl" type="image/jxl">
+                            <img src="team/masal-cenikli.jpg" alt="Masal Cenikli"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Masal Cenikli</p>
+                        <p class="member-role">Co-Head of Media</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="press">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Press" data-tr="Basın">Press</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Behind every unforgettable moment, there is a team bringing it all to life. Leading our press team with dedication and passion, our Co-Heads of Press are ready to capture every moment. With their creativity and commitment, they will make sure that every highlight of our conference finds its way to the spotlight. Get ready to see our conference through their eyes! They work tirelessly to capture your most precious moments and bring them to you.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/alp-akbulut.jxl" type="image/jxl">
+                            <img src="team/alp-akbulut.jpg" alt="Alp Akbulut"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Alp Akbulut</p>
+                        <p class="member-role">Co-Head of Press</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/goktug-efe-kolenoglu.jxl" type="image/jxl">
+                            <img src="team/goktug-efe-kolenoglu.jpg" alt="Göktuğ Efe Kolenoğlu"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Göktuğ Efe Kolenoğlu</p>
+                        <p class="member-role">Co-Head of Press</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="security">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Security" data-tr="Güvenlik">Security</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Responsible for maintaining order and ensuring a safe environment throughout the conference, our Co-Heads of Security play an important role in keeping everything running smoothly. With their dedication and attention to detail, they are ready to ensure a secure and well-organized experience for all participants. With security as their priority, they are ready to keep the conference running at its best. We're fortunate to have a team that combines quick responses with the strength and dedication to ensure everyone's safety. Thanks to them, our conference becomes even more extraordinary.</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/egemen-kursat-savas.jxl" type="image/jxl">
+                            <img src="team/egemen-kursat-savas.jpg" alt="Egemen Kürşat Savaş"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Egemen Kürşat Savaş</p>
+                        <p class="member-role">Co-Head of Security</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/eymen-elemena.jxl" type="image/jxl">
+                            <img src="team/eymen-elemena.jpg" alt="Eymen Elemana"
+                                 width="896" height="1200" loading="lazy">
+                        </picture>
+                        <p class="member-name">Eymen Elemana</p>
+                        <p class="member-role">Co-Head of Security</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/efe-ercan.jxl" type="image/jxl">
+                            <img src="team/efe-ercan.jpg" alt="Efe Ercan"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Efe Ercan</p>
+                        <p class="member-role">Deputy Head of Security</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+        <details class="dept" id="entertainment">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Entertainment" data-tr="Eğlence">Entertainment</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text">Every great conference needs energy, and a little bit of fun — and our Entertainment team is here to bring it all with their creativity. Our Heads of Entertainment are ready to turn every moment into an exciting experience and keep the spirit of our conference alive. They are going to make sure there is never a dull moment. Get ready for the fun, because our Entertainment team is just getting started! While you take your success to the next level, they will do everything in their power to make your experience fun and unforgettable!</p>
+                <ul class="team">
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/eylul-deniz-ekiz.jxl" type="image/jxl">
+                            <img src="team/eylul-deniz-ekiz.jpg" alt="Eylül Deniz Ekiz"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Eylül Deniz Ekiz</p>
+                        <p class="member-role">Head of Entertainment</p>
+                    </li>
+                    <li class="member">
+                        <picture>
+                            <source srcset="team/neslisah-boyaci.jxl" type="image/jxl">
+                            <img src="team/neslisah-boyaci.jpg" alt="Neslişah Boyacı"
+                                 width="720" height="960" loading="lazy">
+                        </picture>
+                        <p class="member-name">Neslişah Boyacı</p>
+                        <p class="member-role">Head of Entertainment</p>
+                    </li>
+                </ul>
+            </div>
+        </details>
+
+    </section>
+
+    <section class="page" id="faq">
+
+        <header class="head">
+            <h1 data-en="Frequently Asked Questions" data-tr="Sıkça Sorulan Sorular">Frequently Asked Questions</h1>
+            <p class="note" data-en="Everything you need to know before applying." data-tr="Başvuru öncesi bilmeniz gerekenler.">Everything you need to know before applying.</p>
+        </header>
+
+        <div class="team-actions">
+            <button type="button" class="team-toggle-all" id="faq-toggle-all" aria-expanded="false" data-en="Expand all" data-tr="Tümünü aç">Expand all</button>
+        </div>
+
+        <details class="dept" id="faq-venue">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Where is the conference being held?" data-tr="Konferans nerede düzenleniyor?">Where is the conference being held?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="YKMUN will be held on 15–17 January 2027 at Özel Yönelt Koleji in Menteşe, Muğla." data-tr="YKMUN, 15–17 Ocak 2027 tarihlerinde Muğla Menteşe'deki Özel Yönelt Koleji'nde düzenlenecektir.">YKMUN will be held on 15–17 January 2027 at Özel Yönelt Koleji in Menteşe, Muğla.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-beginner">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="I'm just starting out in MUN, can I participate?" data-tr="MUN'a yeni başlıyorum, katılabilir miyim?">I'm just starting out in MUN, can I participate?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="Yes! We offer beginner-friendly committees, and our academic team is ready to guide first-time delegates throughout the conference." data-tr="Evet! Başlangıç seviyesine uygun komitelerimiz bulunuyor ve akademik ekibimiz konferans boyunca ilk kez katılan delegelere rehberlik etmeye hazır.">Yes! We offer beginner-friendly committees, and our academic team is ready to guide first-time delegates throughout the conference.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-apply">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Can I still apply?" data-tr="Hâlâ başvurabilir miyim?">Can I still apply?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="Yes, applications are open! You can apply on the Apply page as a Delegate, Admin Team member, Press Team member, or Trainee, or register a school or organisation delegation." data-tr="Evet, başvurular açık! Başvuru sayfasından Delege, Admin Ekibi, Basın Ekibi veya Trainee olarak bireysel başvurabilir ya da okul veya organizasyon delegasyonu kaydedebilirsiniz.">Yes, applications are open! You can apply on the Apply page as a Delegate, Admin Team member, Press Team member, or Trainee, or register a school or organisation delegation.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-language">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="In what language are the committees?" data-tr="Komiteler hangi dilde olacak?">In what language are the committees?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="Our committees are conducted in English." data-tr="Komitelerimiz İngilizce olarak yürütülmektedir.">Our committees are conducted in English.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-shuttle">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Will there be a shuttle service?" data-tr="Servis imkânı olacak mı?">Will there be a shuttle service?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="Shuttle service details are being finalized and will be shared with registered participants closer to the conference. For specific questions, feel free to write to info@ykmun.org." data-tr="Servis detayları netleştirilmekte olup konferansa yakın bir tarihte kayıtlı katılımcılarla paylaşılacaktır. Özel sorularınız için info@ykmun.org adresine yazabilirsiniz.">Shuttle service details are being finalized and will be shared with registered participants closer to the conference. For specific questions, feel free to write to info@ykmun.org.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-target">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="What is your target number of delegates?" data-tr="Hedeflenen delege sayısı nedir?">What is your target number of delegates?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="Committee capacities are planned to keep debate engaging and well-balanced for everyone. For school group capacity inquiries, please reach out to info@ykmun.org." data-tr="Komite kontenjanları, herkes için verimli ve dengeli bir tartışma ortamı sağlayacak şekilde planlanmaktadır. Okul grupları için kontenjan bilgisi almak isterseniz info@ykmun.org adresinden bize ulaşabilirsiniz.">Committee capacities are planned to keep debate engaging and well-balanced for everyone. For school group capacity inquiries, please reach out to info@ykmun.org.</p>
+            </div>
+        </details>
+
+        <details class="dept" id="faq-tc">
+            <summary class="dept-summary">
+                <h2 class="dept-title" data-en="Why is my T.C. Identity Number required?" data-tr="T.C. Kimlik Numarası neden isteniyor?">Why is my T.C. Identity Number required?</h2>
+                <span class="dept-arrow" aria-hidden="true"></span>
+            </summary>
+            <div class="dept-body">
+                <p class="dept-text" data-en="It is required for the official participation form signed before the conference. It is processed only with your explicit consent under KVKK and deleted once that purpose is fulfilled. See our Privacy page for full details." data-tr="Konferans öncesinde imzalanan resmi katılım formu için gereklidir. KVKK kapsamında yalnızca açık rızanızla işlenir ve amacı tamamlandığında silinir. Ayrıntılar için Gizlilik sayfamızı inceleyebilirsiniz.">It is required for the official participation form signed before the conference. It is processed only with your explicit consent under KVKK and deleted once that purpose is fulfilled. See our Privacy page for full details.</p>
+            </div>
+        </details>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">Made with ❤️ by Efe</footer>
+
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
+<script src="stars-data.js"></script>
+<script src="stars.js"></script>
+<script src="countdown.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>
