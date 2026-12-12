@@ -243,10 +243,28 @@ textarea:-webkit-autofill {
     caret-color: var(--cream);
 }
 
+.field-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .hint {
     margin: 0;
     font-size: 0.86em;
     color: rgba(242, 236, 224, 0.58);
+}
+
+.char-count {
+    font-size: 0.84em;
+    font-variant-numeric: tabular-nums;
+    color: var(--cream);
+    white-space: nowrap;
+}
+
+.char-count.is-short {
+    color: #ff7b72;
 }
 
 .err {

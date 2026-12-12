@@ -433,10 +433,15 @@
 
         function applyCrop() {
             if (!loadedPhoto || !photoCanvas || !cropMode) return;
-            const sx = Math.max(0, Math.round(cropRect.x));
-            const sy = Math.max(0, Math.round(cropRect.y));
-            const sw = Math.max(1, Math.min(photoCanvas.width - sx, Math.round(cropRect.w)));
-            const sh = Math.max(1, Math.min(photoCanvas.height - sy, Math.round(cropRect.h)));
+            let sx = Math.max(0, Math.round(cropRect.x));
+            let sy = Math.max(0, Math.round(cropRect.y));
+            let sw = Math.max(1, Math.min(photoCanvas.width - sx, Math.round(cropRect.w)));
+            let sh = Math.max(1, Math.min(photoCanvas.height - sy, Math.round(cropRect.h)));
+            if (cropAspect === 1) {
+                const side = Math.min(sw, sh);
+                sw = side;
+                sh = side;
+            }
 
             const srcW = loadedPhoto.naturalWidth || loadedPhoto.width;
             const srcH = loadedPhoto.naturalHeight || loadedPhoto.height;
@@ -538,11 +543,19 @@
                 }
             }
 
+            let finalW = Math.max(minSize, Math.min(cw, w));
+            let finalH = Math.max(minSize, Math.min(ch, h));
+            if (cropAspect === 1) {
+                const side = Math.min(finalW, finalH);
+                finalW = side;
+                finalH = side;
+            }
+
             cropRect = {
-                x: Math.max(0, Math.min(cw - minSize, left)),
-                y: Math.max(0, Math.min(ch - minSize, top)),
-                w: Math.max(minSize, Math.min(cw, w)),
-                h: Math.max(minSize, Math.min(ch, h))
+                x: Math.max(0, Math.min(cw - finalW, left)),
+                y: Math.max(0, Math.min(ch - finalH, top)),
+                w: finalW,
+                h: finalH
             };
         }
 

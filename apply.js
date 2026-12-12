@@ -278,6 +278,20 @@
 
     const photoEditorCtrl = window.createPhotoEditor({ isTr });
 
+    const charCounters = Array.from(document.querySelectorAll('[data-count-for]')).map((el) => {
+        const input = document.getElementById(el.dataset.countFor);
+        const update = () => {
+            if (!input) return;
+            const min = input.minLength > 0 ? input.minLength : 150;
+            const len = input.value.trim().length;
+            el.textContent = `${len} / ${min}`;
+            el.classList.toggle('is-short', len < min);
+        };
+        if (input) input.addEventListener('input', update);
+        update();
+        return update;
+    });
+
     // ---- the first screen ------------------------------------------------
 
     function showChoice() {
@@ -704,8 +718,10 @@
 
     personForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (personButton.disabled) return;
         if (!validate(personForm, PERSON_FIELDS, checkPerson)) return;
 
+        personButton.disabled = true;
         const payload = collect(personForm, PERSON_FIELDS);
 
         if (role && role.committees) {
