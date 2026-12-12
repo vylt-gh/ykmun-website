@@ -464,7 +464,13 @@
                         : 'Enter a whole number between 1 and ' + MAX_HEADCOUNT + '.';
                 }
             } else if (el.minLength > 0 && value && value.length < el.minLength) {
-                message = isTr() ? 'Lütfen biraz daha uzun yazın.' : 'Please write a little more.';
+                if (el.minLength >= 50) {
+                    message = isTr()
+                        ? `En az ${el.minLength} karakter yazın (${value.length}/${el.minLength}).`
+                        : `Please write at least ${el.minLength} characters (${value.length}/${el.minLength}).`;
+                } else {
+                    message = isTr() ? 'Lütfen biraz daha uzun yazın.' : 'Please write a little more.';
+                }
             }
 
             if (message) flag(id, message);

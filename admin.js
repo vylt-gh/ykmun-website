@@ -447,7 +447,9 @@
         const preferences = [row.committee_1, row.committee_2, row.committee_3].filter(Boolean);
         if (preferences.length) meta.appendChild(metaLine('Committees: ' + preferences.join(' · ')));
         if (row.camera_model) meta.appendChild(metaLine('Camera: ' + row.camera_model));
-        if (row.photo_path) meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg'));
+        if (row.photo_path || canEdit) {
+            meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg', canEdit ? row : null));
+        }
 
         // Long-form text lives in a collapsed drawer so cards stay uniform and
         // scannable in the grid. Editors can edit every response in place.
@@ -810,61 +812,137 @@
         return editRow(label, input, input.value);
     }
 
-    function buildPhotoControl(path, downloadName) {
+    function buildPhotoControl(path, downloadName, editableApp) {
         const wrap = document.createElement('div');
         const row = document.createElement('div');
         row.className = 'card-photo-row';
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'photo-view-btn';
-        btn.textContent = 'View photo';
+        if (path) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'photo-view-btn';
+            btn.textContent = 'View photo';
 
-        let previewImg = null;
+            let previewImg = null;
 
-        btn.addEventListener('click', async () => {
-            if (previewImg) {
-                previewImg.hidden = !previewImg.hidden;
-                btn.textContent = previewImg.hidden ? 'View photo' : 'Hide photo';
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Loading…';
-            try {
-                const { data, error } = await client.storage
-                    .from('application-photos')
-                    .createSignedUrl(path, 3600);
-
-                if (error || !data || !data.signedUrl) {
-                    throw error || new Error('No signed URL');
+            btn.addEventListener('click', async () => {
+                if (previewImg) {
+                    previewImg.hidden = !previewImg.hidden;
+                    btn.textContent = previewImg.hidden ? 'View photo' : 'Hide photo';
+                    return;
                 }
 
-                const downloadLink = document.createElement('a');
-                downloadLink.className = 'photo-download-link';
-                downloadLink.href = data.signedUrl;
-                downloadLink.target = '_blank';
-                downloadLink.rel = 'noopener noreferrer';
-                downloadLink.download = downloadName || 'photo.jpg';
-                downloadLink.textContent = 'Download';
-                row.appendChild(downloadLink);
+                btn.disabled = true;
+                btn.textContent = 'Loading…';
+                try {
+                    const { data, error } = await client.storage
+                        .from('application-photos')
+                        .createSignedUrl(path, 3600);
 
-                previewImg = document.createElement('img');
-                previewImg.className = 'card-photo-preview';
-                previewImg.src = data.signedUrl;
-                previewImg.alt = downloadName || 'Applicant photo';
-                wrap.appendChild(previewImg);
+                    if (error || !data || !data.signedUrl) {
+                        throw error || new Error('No signed URL');
+                    }
 
-                btn.textContent = 'Hide photo';
-            } catch (err) {
-                console.error('photo signed url failed', err);
-                btn.textContent = 'Photo unavailable (retry)';
-            } finally {
-                btn.disabled = false;
-            }
-        });
+                    const downloadLink = document.createElement('a');
+                    downloadLink.className = 'photo-download-link';
+                    downloadLink.href = data.signedUrl;
+                    downloadLink.target = '_blank';
+                    downloadLink.rel = 'noopener noreferrer';
+                    downloadLink.download = downloadName || 'photo.jpg';
+                    downloadLink.textContent = 'Download';
+                    row.appendChild(downloadLink);
 
-        row.appendChild(btn);
+                    previewImg = document.createElement('img');
+                    previewImg.className = 'card-photo-preview';
+                    previewImg.src = data.signedUrl;
+                    previewImg.alt = downloadName || 'Applicant photo';
+                    wrap.appendChild(previewImg);
+
+                    btn.textContent = 'Hide photo';
+                } catch (err) {
+                    console.error('photo signed url failed', err);
+                    btn.textContent = 'Photo unavailable (retry)';
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            row.appendChild(btn);
+        }
+
+        if (editableApp) {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/jpeg,image/png,image/webp';
+            fileInput.hidden = true;
+
+            const uploadBtn = document.createElement('button');
+            uploadBtn.type = 'button';
+            uploadBtn.className = 'photo-view-btn';
+            uploadBtn.textContent = path ? 'Replace photo' : 'Upload photo';
+
+            uploadBtn.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', async () => {
+                const file = fileInput.files && fileInput.files[0];
+                fileInput.value = '';
+                if (!file) return;
+
+                const allowedTypes = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+                const ext = allowedTypes[file.type];
+                if (!ext) {
+                    showSaveError('Please select a JPEG, PNG, or WebP image.');
+                    return;
+                }
+                if (file.size > 15 * 1024 * 1024) {
+                    showSaveError('Image must be 15 MB or smaller.');
+                    return;
+                }
+
+                uploadBtn.disabled = true;
+                const prevLabel = uploadBtn.textContent;
+                uploadBtn.textContent = 'Uploading…';
+
+                try {
+                    const safeEmail = (editableApp.email || 'applicant').replace(/[^a-z0-9._-]/gi, '_');
+                    const newPath = `${Date.now()}-${safeEmail}.${ext}`;
+
+                    const { error: uploadErr } = await client.storage
+                        .from('application-photos')
+                        .upload(newPath, file, { contentType: file.type, upsert: false });
+                    if (uploadErr) throw uploadErr;
+
+                    const { data: updated, error: dbErr } = await client
+                        .from('applications')
+                        .update({ photo_path: newPath })
+                        .eq('id', editableApp.id)
+                        .select('id');
+                    if (dbErr || !updated || updated.length === 0) {
+                        await client.storage.from('application-photos').remove([newPath]).catch(() => {});
+                        throw dbErr || new Error('no rows updated');
+                    }
+
+                    if (path) {
+                        await client.storage.from('application-photos').remove([path]).catch((err) => {
+                            console.warn('old photo cleanup failed', err);
+                        });
+                    }
+
+                    editableApp.photo_path = newPath;
+                    badgesLoaded = false;
+                    paintedKey = null;
+                    render();
+                } catch (err) {
+                    console.error('photo upload failed', err);
+                    showSaveError('Could not upload photo. You may not have permission, or the connection dropped.');
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = prevLabel;
+                }
+            });
+
+            row.append(fileInput, uploadBtn);
+        }
+
         wrap.appendChild(row);
         return wrap;
     }
