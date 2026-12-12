@@ -156,7 +156,7 @@
             },
             onDismiss: () => {
                 prompting = false;
-                window.location.href = 'home';
+                window.location.href = '/';
             }
         });
     }
@@ -222,7 +222,7 @@
         } catch (err) {
             console.error('sign out failed', err);
         }
-        window.location.href = 'home';
+        window.location.href = '/';
     });
 
     // ---- data -----------------------------------------------------------

@@ -10,11 +10,11 @@
     const I18N = {
         en: {
             nav: [
-                { href: 'home', label: 'Home' },
+                { href: '/', label: 'Home' },
                 { href: 'apply', label: 'Apply' },
-                { href: 'home#committees', label: 'Committees' },
-                { href: 'home#team', label: 'Team' },
-                { href: 'home#faq', label: 'FAQ' },
+                { href: '/#committees', label: 'Committees' },
+                { href: '/#team', label: 'Team' },
+                { href: '/#faq', label: 'FAQ' },
                 { href: 'kvkk', label: 'Privacy' }
             ],
             langAria: 'Switch language to Turkish',
@@ -22,11 +22,11 @@
         },
         tr: {
             nav: [
-                { href: 'home', label: 'Ana Sayfa' },
+                { href: '/', label: 'Ana Sayfa' },
                 { href: 'apply', label: 'Başvuru' },
-                { href: 'home#committees', label: 'Komiteler' },
-                { href: 'home#team', label: 'Ekip' },
-                { href: 'home#faq', label: 'SSS' },
+                { href: '/#committees', label: 'Komiteler' },
+                { href: '/#team', label: 'Ekip' },
+                { href: '/#faq', label: 'SSS' },
                 { href: 'kvkk', label: 'Gizlilik' }
             ],
             langAria: 'Dili İngilizceye çevir',
