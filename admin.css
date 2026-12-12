@@ -493,7 +493,8 @@ h1, h2, h3, h4 {
 }
 
 .edit-row input,
-.edit-row select {
+.edit-row select,
+.detail-textarea {
     flex: 1;
     min-width: 110px;
     padding: 0.45em 0.6em;
@@ -503,6 +504,13 @@ h1, h2, h3, h4 {
     color: var(--cream);
     font: inherit;
     font-size: 0.95em;
+}
+
+.detail-textarea {
+    width: 100%;
+    resize: vertical;
+    line-height: 1.45;
+    font-size: 12.5px;
 }
 
 /* Only selects get the arrow. Sharing this selector with the text input gave
@@ -550,6 +558,39 @@ h1, h2, h3, h4 {
 .photo-view-btn:hover,
 .photo-download-link:hover {
     background: rgba(111, 227, 208, 0.24);
+}
+
+.delete-btn {
+    background: rgba(217, 139, 122, 0.1);
+    color: #f3beb2;
+    border: 1px solid rgba(217, 139, 122, 0.38);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.delete-btn:hover:not(:disabled) {
+    background: rgba(217, 139, 122, 0.22);
+    border-color: rgba(217, 139, 122, 0.72);
+}
+
+.delete-btn.is-confirming {
+    background: rgba(217, 139, 122, 0.28);
+    border-color: #d98b7a;
+    color: #fff;
+}
+
+.delete-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.edit-drawer-grid {
+    display: grid;
+    gap: 8px;
 }
 
 .card-photo-preview {

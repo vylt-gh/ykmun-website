@@ -30,6 +30,27 @@
         trainee: 'Trainee'
     };
 
+    const TYPE_OPTIONS = [
+        ['delegate', 'Delegate'],
+        ['admin', 'Admin'],
+        ['press', 'Press'],
+        ['trainee', 'Trainee']
+    ];
+
+    const GENDER_OPTIONS = [
+        ['', '—'],
+        ['female', 'Female'],
+        ['male', 'Male'],
+        ['unspecified', 'Prefer not to say']
+    ];
+
+    const GROUP_TYPE_OPTIONS = [
+        ['School', 'School'],
+        ['University', 'University'],
+        ['Organisation', 'Organisation'],
+        ['Other', 'Other']
+    ];
+
     // Two tables, one panel. The card shape differs enough that each is built
     // separately, but everything around the list — tabs, search, status filter,
     // count, read-only note — is shared rather than duplicated per table.
@@ -293,10 +314,12 @@
         if (key === paintedKey) return;
         paintedKey = key;
 
-        const openIds = new Set();
+        const openDrawers = new Set();
         for (const openEl of listEl.querySelectorAll('.card[data-id] .card-details[open]')) {
             const cardEl = openEl.closest('.card[data-id]');
-            if (cardEl) openIds.add(cardEl.dataset.id);
+            if (cardEl && openEl.dataset.drawer) {
+                openDrawers.add(cardEl.dataset.id + '::' + openEl.dataset.drawer);
+            }
         }
 
         listEl.textContent = '';
@@ -309,9 +332,10 @@
             const card = source.card(row);
             if (row.id != null) {
                 card.dataset.id = String(row.id);
-                if (openIds.has(String(row.id))) {
-                    const details = card.querySelector('.card-details');
-                    if (details) details.open = true;
+                for (const details of card.querySelectorAll('.card-details[data-drawer]')) {
+                    if (openDrawers.has(String(row.id) + '::' + details.dataset.drawer)) {
+                        details.open = true;
+                    }
                 }
             }
             listEl.appendChild(card);
@@ -390,18 +414,32 @@
         if (row.photo_path) meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg'));
 
         // Long-form text lives in a collapsed drawer so cards stay uniform and
-        // scannable in the grid.
+        // scannable in the grid. Editors can edit every response in place.
         const longFields = [
-            ['Experience', row.experience],
-            ['Motivation', row.motivation],
-            ['Notes', row.notes],
-            ['Question 1', row.trainee_q1],
-            ['Question 2', row.trainee_q2],
-            ['Question 3', row.trainee_q3],
-            ['Question 4', row.trainee_q4]
-        ].filter(([, val]) => Boolean(val));
+            ['Experience', 'experience', row.experience || ''],
+            ['Motivation', 'motivation', row.motivation || ''],
+            ['Notes', 'notes', row.notes || ''],
+            ['Question 1', 'trainee_q1', row.trainee_q1 || ''],
+            ['Question 2', 'trainee_q2', row.trainee_q2 || ''],
+            ['Question 3', 'trainee_q3', row.trainee_q3 || ''],
+            ['Question 4', 'trainee_q4', row.trainee_q4 || '']
+        ].filter(([, , val]) => canEdit || Boolean(val));
 
-        const detailsEl = buildDetailsDrawer(longFields);
+        const detailsEl = buildDetailsDrawer('applications', row.id, longFields, 'Responses', 'responses');
+
+        let profileDrawer = null;
+        if (canEdit) {
+            profileDrawer = buildEditDrawer('Edit profile', 'profile', [
+                textRow('applications', 'Name', 'full_name', row.id, row.full_name || '', { required: true }),
+                selectRow('applications', 'Type', 'application_type', row.id, row.application_type || 'delegate', TYPE_OPTIONS),
+                textRow('applications', 'Email', 'email', row.id, row.email || '', { required: true }),
+                textRow('applications', 'Phone', 'phone', row.id, row.phone || ''),
+                textRow('applications', 'T.C. No', 'tc_number', row.id, row.tc_number || ''),
+                dateRow('applications', 'Birth', 'birth_date', row.id, row.birth_date || ''),
+                selectRow('applications', 'Gender', 'gender', row.id, row.gender || '', GENDER_OPTIONS),
+                textRow('applications', 'School', 'school_grade', row.id, row.school_grade || '')
+            ]);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
@@ -415,9 +453,12 @@
             selectRow('applications', 'Status', 'status', row.id, row.status || 'pending', STATUS_OPTIONS),
             checkboxRow('applications', 'Paid', 'payment_state', row.id, paid, 'paid', 'unpaid')
         );
+        if (canEdit) {
+            bar.appendChild(deleteButton(() => deleteTableRow('applications', row.id, row.photo_path)));
+        }
         actions.appendChild(bar);
 
-        if (isDelegate) {
+        if (isDelegate || row.committee_1 || row.committee_2 || row.committee_3) {
             const prefs = document.createElement('div');
             prefs.className = 'edit-grid';
             prefs.append(
@@ -426,13 +467,15 @@
                 textRow('applications', '3rd', 'committee_3', row.id, row.committee_3 || '')
             );
             actions.appendChild(prefs);
-        } else if (isPress) {
+        }
+        if (isPress || row.camera_model) {
             actions.appendChild(
                 textRow('applications', 'Camera', 'camera_model', row.id, row.camera_model || '')
             );
         }
 
         card.append(head, meta);
+        if (profileDrawer) card.appendChild(profileDrawer);
         if (detailsEl) card.appendChild(detailsEl);
         card.appendChild(actions);
         return card;
@@ -461,50 +504,96 @@
 
         for (const value of details) meta.appendChild(metaLine(value));
 
+        let editDrawer = null;
+        if (canEdit) {
+            editDrawer = buildEditDrawer('Edit details', 'delegation-edit', [
+                textRow('delegations', 'Org', 'organisation', row.id, row.organisation || '', { required: true }),
+                selectRow('delegations', 'Type', 'group_type', row.id, row.group_type || 'School', GROUP_TYPE_OPTIONS),
+                textRow('delegations', 'Contact', 'contact_name', row.id, row.contact_name || '', { required: true }),
+                textRow('delegations', 'Email', 'email', row.id, row.email || '', { required: true })
+            ]);
+        }
+
         const memberFields = [
-            ['All member emails', row.member_emails],
-            ['All member phone numbers', row.member_phones]
-        ].filter(([, val]) => Boolean(val));
-        const detailsEl = buildDetailsDrawer(memberFields, 'Members');
+            ['All member emails', 'member_emails', row.member_emails || ''],
+            ['All member phone numbers', 'member_phones', row.member_phones || '']
+        ].filter(([, , val]) => canEdit || Boolean(val));
+        const detailsEl = buildDetailsDrawer('delegations', row.id, memberFields, 'Members', 'members');
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
-        // Headcount is editable because schools revise it; it is the one number
-        // staff are likely to need to correct without opening the dashboard.
-        actions.append(
+        const bar = document.createElement('div');
+        bar.className = 'action-bar';
+        bar.append(
             selectRow('delegations', 'Status', 'status', row.id, row.status || 'pending', STATUS_OPTIONS),
             numberRow('delegations', 'Delegates', 'headcount', row.id, row.headcount)
         );
+        if (canEdit) {
+            bar.appendChild(deleteButton(() => deleteTableRow('delegations', row.id, null)));
+        }
+        actions.appendChild(bar);
 
         card.append(head, meta);
+        if (editDrawer) card.appendChild(editDrawer);
         if (detailsEl) card.appendChild(detailsEl);
         card.appendChild(actions);
         return card;
     }
 
-    function buildDetailsDrawer(fields, titlePrefix = 'Responses') {
-        if (!fields.length) return null;
+    function buildEditDrawer(title, drawerKey, controlRows) {
         const detailsEl = document.createElement('details');
         detailsEl.className = 'card-details';
+        detailsEl.dataset.drawer = drawerKey;
 
         const summary = document.createElement('summary');
         summary.className = 'card-details-toggle';
-        summary.textContent = titlePrefix + ' (' + fields.length + ')';
+        summary.textContent = title;
+        detailsEl.appendChild(summary);
+
+        const body = document.createElement('div');
+        body.className = 'card-details-body edit-drawer-grid';
+        for (const r of controlRows) body.appendChild(r);
+        detailsEl.appendChild(body);
+        return detailsEl;
+    }
+
+    function buildDetailsDrawer(table, id, fields, titlePrefix, drawerKey) {
+        if (!fields.length) return null;
+        const detailsEl = document.createElement('details');
+        detailsEl.className = 'card-details';
+        detailsEl.dataset.drawer = drawerKey;
+
+        const summary = document.createElement('summary');
+        summary.className = 'card-details-toggle';
+        const nonEmptyCount = fields.filter(([, , val]) => Boolean(val)).length;
+        summary.textContent = titlePrefix + ' (' + nonEmptyCount + ')';
         detailsEl.appendChild(summary);
 
         const body = document.createElement('div');
         body.className = 'card-details-body';
-        for (const [label, val] of fields) {
+        for (const [label, column, val] of fields) {
             const block = document.createElement('div');
             block.className = 'detail-block';
             const lbl = document.createElement('span');
             lbl.className = 'detail-label';
             lbl.textContent = label;
-            const txt = document.createElement('p');
-            txt.className = 'detail-text';
-            txt.textContent = val;
-            block.append(lbl, txt);
+            block.appendChild(lbl);
+
+            if (canEdit) {
+                const ta = document.createElement('textarea');
+                ta.className = 'detail-textarea';
+                ta.rows = 3;
+                ta.value = val;
+                ta.dataset.previous = val;
+                ta.addEventListener('change', () => save(table, column, id, ta.value.trim(), ta));
+                block.appendChild(ta);
+            } else {
+                const txt = document.createElement('p');
+                txt.className = 'detail-text';
+                txt.textContent = val;
+                block.appendChild(txt);
+            }
             body.appendChild(block);
         }
         detailsEl.appendChild(body);
@@ -594,12 +683,66 @@
         return editRow(label, select, value);
     }
 
-    function textRow(table, label, column, id, value) {
+    function textRow(table, label, column, id, value, { required = false } = {}) {
         const input = document.createElement('input');
         input.type = 'text';
         input.value = value;
-        input.addEventListener('change', () => save(table, column, id, input.value.trim(), input));
+        input.addEventListener('change', () => {
+            const next = input.value.trim();
+            if (required && !next) {
+                input.value = input.dataset.previous;
+                return;
+            }
+            save(table, column, id, next, input);
+        });
         return editRow(label, input, value);
+    }
+
+    function dateRow(table, label, column, id, value) {
+        const input = document.createElement('input');
+        input.type = 'date';
+        input.value = value;
+        input.addEventListener('change', () => {
+            save(table, column, id, input.value || null, input);
+        });
+        return editRow(label, input, value);
+    }
+
+    function deleteButton(onConfirm) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'delete-btn';
+        btn.textContent = 'Delete';
+
+        let timer = null;
+        let armed = false;
+
+        const reset = () => {
+            armed = false;
+            clearTimeout(timer);
+            btn.classList.remove('is-confirming');
+            btn.textContent = 'Delete';
+        };
+
+        btn.addEventListener('click', async () => {
+            if (!armed) {
+                armed = true;
+                btn.classList.add('is-confirming');
+                btn.textContent = 'Confirm delete?';
+                timer = setTimeout(reset, 3500);
+                return;
+            }
+            clearTimeout(timer);
+            btn.disabled = true;
+            btn.textContent = 'Deleting…';
+            const ok = await onConfirm();
+            if (!ok && btn.isConnected) {
+                btn.disabled = false;
+                reset();
+            }
+        });
+
+        return btn;
     }
 
     function numberRow(table, label, column, id, value) {
@@ -702,8 +845,66 @@
         }
         meta.appendChild(buildPhotoControl(item.path, item.name));
 
-        card.append(head, meta);
+        if (canEdit) {
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+            const bar = document.createElement('div');
+            bar.className = 'action-bar';
+            bar.appendChild(deleteButton(() => deleteBadgeFile(item)));
+            actions.appendChild(bar);
+            card.append(head, meta, actions);
+        } else {
+            card.append(head, meta);
+        }
         return card;
+    }
+
+    async function deleteTableRow(table, id, photoPath) {
+        try {
+            const { data, error } = await client
+                .from(table)
+                .delete()
+                .eq('id', id)
+                .select('id');
+
+            if (error || !data || data.length === 0) {
+                throw error || new Error('no rows deleted');
+            }
+
+            if (photoPath) {
+                try {
+                    await client.storage.from('application-photos').remove([photoPath]);
+                } catch (storageErr) {
+                    console.warn('photo cleanup failed', storageErr);
+                }
+            }
+
+            rows[table] = rows[table].filter((r) => r.id !== id);
+            render();
+            return true;
+        } catch (err) {
+            console.error('delete failed', err);
+            showSaveError('Could not delete. You may not have permission, or the connection dropped.');
+            return false;
+        }
+    }
+
+    async function deleteBadgeFile(item) {
+        try {
+            const { error } = await client.storage
+                .from('application-photos')
+                .remove([item.path]);
+
+            if (error) throw error;
+
+            rows.badges = rows.badges.filter((b) => b.path !== item.path);
+            render();
+            return true;
+        } catch (err) {
+            console.error('badge delete failed', err);
+            showSaveError('Could not delete badge photo. You may not have permission, or the connection dropped.');
+            return false;
+        }
     }
 
     function statusLabel(status) {
@@ -718,7 +919,7 @@
         // Compared as strings: a number field arrives as a number while its
         // dataset copy is always a string, and 8 !== "8" would re-save an
         // unchanged value every time the field lost focus.
-        if (String(value) === String(previous ?? '')) return;
+        if (String(value ?? '') === String(previous ?? '')) return;
 
         function revertControl() {
             if (control.type === 'checkbox') {
@@ -755,7 +956,7 @@
             return;
         }
 
-        control.dataset.previous = value;
+        control.dataset.previous = value ?? '';
         const row = rows[table].find((r) => r.id === id);
         if (row) row[column] = value;
         render();
