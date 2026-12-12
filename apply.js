@@ -160,6 +160,7 @@
         headcount: 'f-headcount',
         member_emails: 'f-member-emails',
         member_phones: 'f-member-phones',
+        member_experiences: 'f-member-experiences',
         notes: 'f-group-notes'
     };
 

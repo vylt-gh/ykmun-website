@@ -432,6 +432,14 @@
             </div>
 
             <div class="row">
+                <label for="f-member-experiences" data-en="All member MUN experiences" data-tr="Tüm üye MUN deneyimleri">All member MUN experiences <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="f-member-experiences" name="member_experiences" rows="4" required maxlength="8000"
+                          placeholder="Student 1: 3 MUNs&#10;Student 2: First MUN"></textarea>
+                <p class="hint" data-en="One member per line." data-tr="Her satıra bir üye yazın.">One member per line.</p>
+                <p class="err" data-err-for="f-member-experiences" role="alert"></p>
+            </div>
+
+            <div class="row">
                 <label for="f-group-notes" data-en="Anything else you would like to add" data-tr="Eklemek istedikleriniz">Anything else you would like to add</label>
                 <textarea id="f-group-notes" name="notes" rows="3" maxlength="2000"></textarea>
                 <p class="err" data-err-for="f-group-notes" role="alert"></p>

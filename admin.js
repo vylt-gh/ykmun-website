@@ -98,10 +98,10 @@
             noun: ['delegation', 'delegations'],
             placeholder: 'Search school, contact, email, phone...',
             searchKeys: ['organisation', 'contact_name', 'email', 'phone', 'group_type',
-                'member_emails', 'member_phones'],
+                'member_emails', 'member_phones', 'member_experiences'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'phone', 'headcount', 'member_emails',
-                'member_phones', 'notes'],
+                'member_phones', 'member_experiences', 'notes'],
             card: buildDelegationCard
         },
         badges: {
@@ -256,21 +256,32 @@
     }
 
     async function loadBadges() {
-        const roles = ['delegate', 'admin', 'press', 'trainee', 'chair', 'staff'];
-        const results = await Promise.all(roles.map(async (r) => {
+        const folders = [
+            { prefix: '', role: '' },
+            ...['delegate', 'admin', 'press', 'trainee', 'chair', 'staff'].map((r) => ({
+                prefix: 'badges/' + r,
+                role: r
+            }))
+        ];
+
+        const results = await Promise.all(folders.map(async ({ prefix, role }) => {
             const { data, error } = await client.storage
                 .from('application-photos')
-                .list('badges/' + r, { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
+                .list(prefix, { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
             if (error) return { error, items: [] };
             const items = (data || [])
                 .filter((obj) => obj && obj.name && obj.id)
-                .map((obj) => ({
-                    id: obj.id,
-                    role: r,
-                    name: obj.name,
-                    path: `badges/${r}/${obj.name}`,
-                    created_at: obj.created_at || ''
-                }));
+                .map((obj) => {
+                    const path = prefix ? `${prefix}/${obj.name}` : obj.name;
+                    const app = rows.applications.find((a) => a.photo_path === path);
+                    return {
+                        id: obj.id,
+                        role: role || (app && app.application_type) || 'photo',
+                        name: (app && app.full_name) || obj.name,
+                        path,
+                        created_at: obj.created_at || ''
+                    };
+                });
             return { error: null, items };
         }));
 
@@ -543,6 +554,7 @@
         const memberFields = [
             ['All member emails', 'member_emails', row.member_emails || ''],
             ['All member phone numbers', 'member_phones', row.member_phones || ''],
+            ['All member MUN experiences', 'member_experiences', row.member_experiences || ''],
             ['Notes', 'notes', row.notes || '']
         ].filter(([, , val]) => canEdit || Boolean(val));
         const detailsEl = buildDetailsDrawer('delegations', row.id, memberFields, 'Members', 'members');
@@ -862,11 +874,15 @@
         const head = document.createElement('div');
         head.className = 'card-head';
 
+        const app = rows.applications.find((a) => a.photo_path === item.path);
+        const displayName = (app && app.full_name) || item.name;
+        const displayRole = (app && app.application_type) || item.role;
+
         const name = document.createElement('div');
         name.className = 'card-name';
-        name.textContent = item.name;
+        name.textContent = displayName;
 
-        head.append(name, typePill(item.role));
+        head.append(name, typePill(displayRole));
 
         const meta = document.createElement('div');
         meta.className = 'card-meta';
