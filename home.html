@@ -84,12 +84,43 @@
             </div>
         </div>
 
-        <a class="scroll-cue" href="#committees" aria-label="Scroll down" data-en-aria="Scroll down" data-tr-aria="Aşağı kaydır">
+        <a class="scroll-cue" href="#letter" aria-label="Scroll down" data-en-aria="Scroll down" data-tr-aria="Aşağı kaydır">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
         </a>
 
+    </section>
+
+    <section class="page" id="letter">
+        <article class="letter-card">
+            <p class="letter-eyebrow" data-en="Welcome Letter" data-tr="Hoş Geldiniz Mektubu">Welcome Letter</p>
+            <h2 class="letter-title" data-en="From the Secretary-General" data-tr="Genel Sekreter'den">From the Secretary-General</h2>
+
+            <div class="letter-body">
+                <p data-en="Esteemed Delegates, Advisors and Guests,"
+                   data-tr="Değerli Delegeler, Danışmanlar ve Misafirler,">Esteemed Delegates, Advisors and Guests,</p>
+
+                <p data-en="My name is Teoman Elçi, and I am proud to serve as the Secretary-General of YKMUN '27."
+                   data-tr="Ben Teoman Elçi; YKMUN '27'nin Genel Sekreteri olarak görev yapmaktan gurur duyuyorum.">My name is Teoman Elçi, and I am proud to serve as the Secretary-General of YKMUN '27.</p>
+
+                <p data-en="What makes this role special to me is that MUN conferences in Muğla are growing fast, and I get to be a part of that growth."
+                   data-tr="Bu görevi benim için özel kılan şey, Muğla'daki MUN konferanslarının hızla büyümesi ve benim de bu büyümenin bir parçası olabilmem.">What makes this role special to me is that MUN conferences in Muğla are growing fast, and I get to be a part of that growth.</p>
+
+                <p data-en="Let me tell you about my very first MUN. It was time for opening speeches, and even after several workshops on procedure, I was nervous and felt like I knew nothing. When my turn came, I asked, in Turkish, what I was supposed to say. The chairs reminded me not to speak Turkish. I apologized, in Turkish, and sat down."
+                   data-tr="Size ilk MUN deneyimimden bahsedeyim. Açılış konuşmaları zamanı gelmişti ve prosedür üzerine birkaç atölyeye katılmış olmama rağmen gergindim, hiçbir şey bilmiyormuşum gibi hissediyordum. Sıram geldiğinde Türkçe olarak ne söylemem gerektiğini sordum. Başkanlar Türkçe konuşmamam gerektiğini hatırlattı. Türkçe özür dileyip yerime oturdum.">Let me tell you about my very first MUN. It was time for opening speeches, and even after several workshops on procedure, I was nervous and felt like I knew nothing. When my turn came, I asked, in Turkish, what I was supposed to say. The chairs reminded me not to speak Turkish. I apologized, in Turkish, and sat down.</p>
+
+                <p data-en="So if you are a first-timer who is scared of forgetting your opening speech, I can promise you this: it has happened before, and that delegate is now writing this letter."
+                   data-tr="Dolayısıyla açılış konuşmanızı unutmaktan korkan bir ilk kez katılımcıysanız size şunu garanti edebilirim: bu daha önce de yaşandı ve o delege şu anda bu mektubu yazıyor.">So if you are a first-timer who is scared of forgetting your opening speech, I can promise you this: it has happened before, and that delegate is now writing this letter.</p>
+
+                <p class="letter-signoff" data-en="Yours faithfully," data-tr="Saygılarımla,">Yours faithfully,</p>
+            </div>
+
+            <footer class="letter-sig">
+                <p class="letter-name">Teoman Elçi</p>
+                <p class="letter-role" data-en="Secretary-General of YKMUN '27" data-tr="YKMUN '27 Genel Sekreteri">Secretary-General of YKMUN '27</p>
+            </footer>
+        </article>
     </section>
 
     <section class="page" id="committees">
@@ -103,70 +134,164 @@
             <article class="committee-card">
                 <img src="committees/undp.jpg" alt="UNDP" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
                     <h2 class="committee-title">UNDP</h2>
-                    <p class="committee-desc"
-                       data-en="The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation."
-                       data-tr="Birleşmiş Milletler Kalkınma Programı (UNDP), yoksulluğun azaltılması, sürdürülebilirlik ve uluslararası iş birliğine odaklanarak küresel kalkınma sorunlarını ele alır.">The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation."
+                           data-tr="Birleşmiş Milletler Kalkınma Programı (UNDP), yoksulluğun azaltılması, sürdürülebilirlik ve uluslararası iş birliğine odaklanarak küresel kalkınma sorunlarını ele alır.">The United Nations Development Programme (UNDP) addresses global development challenges, focusing on poverty reduction, sustainability, and international cooperation.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Elif Sude Gök</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card">
                 <img src="committees/unhrc.jpg" alt="UNHRC" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
                     <h2 class="committee-title">UNHRC</h2>
-                    <p class="committee-desc"
-                       data-en="The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide."
-                       data-tr="Birleşmiş Milletler İnsan Hakları Konseyi (UNHRC), dünya genelinde temel insan haklarını ve özgürlükleri teşvik etmek ve korumak için çalışır.">The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide."
+                           data-tr="Birleşmiş Milletler İnsan Hakları Konseyi (UNHRC), dünya genelinde temel insan haklarını ve özgürlükleri teşvik etmek ve korumak için çalışır.">The United Nations Human Rights Council (UNHRC) works to promote and protect fundamental human rights and freedoms worldwide.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Duru Tonguç</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Parla Turhan</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card">
                 <img src="committees/ilo.jpg" alt="ILO" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="General Assembly" data-tr="Genel Kurul">General Assembly</span>
                     <h2 class="committee-title">ILO</h2>
-                    <p class="committee-desc"
-                       data-en="The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide."
-                       data-tr="Uluslararası Çalışma Örgütü (ILO), dünya genelinde çalışma hakları, istihdam standartları, sosyal adalet ve insana yakışır çalışma koşullarına odaklanır.">The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide."
+                           data-tr="Uluslararası Çalışma Örgütü (ILO), dünya genelinde çalışma hakları, istihdam standartları, sosyal adalet ve insana yakışır çalışma koşullarına odaklanır.">The International Labour Organization (ILO) focuses on labour rights, employment standards, social justice, and decent working conditions worldwide.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Ezgi Naz Sultanoğlu</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card">
                 <img src="committees/aegis.jpg" alt="AEGIS" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Specialized Committee" data-tr="Uzmanlık Komitesi">Specialized Committee</span>
                     <h2 class="committee-title">AEGIS</h2>
-                    <p class="committee-desc"
-                       data-en="AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization."
-                       data-tr="AEGIS, küresel bir felaket durumunda insan yaşamını korumak için tasarlanmış gizli bir projedir. Temel amacı insanlığın hayatta kalmasını sağlamak ve medeniyetin yeniden inşasını desteklemektir.">AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization."
+                           data-tr="AEGIS, küresel bir felaket durumunda insan yaşamını korumak için tasarlanmış gizli bir projedir. Temel amacı insanlığın hayatta kalmasını sağlamak ve medeniyetin yeniden inşasını desteklemektir.">AEGIS is a classified project designed to preserve human life in the event of a global catastrophe. Its primary objective is to ensure humanity's survival and support the reconstruction of civilization.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Melih Erdem Yazgan</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Dila Alper</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card">
                 <img src="committees/j-disec.jpg" alt="J-DISEC" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Junior General Assembly" data-tr="Junior Genel Kurul">Junior General Assembly</span>
                     <h2 class="committee-title">J-DISEC</h2>
-                    <p class="committee-desc"
-                       data-en="DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats."
-                       data-tr="DISEC, Birleşmiş Milletler Genel Kurulu'nun Birinci Komitesi'dir. Silahsızlanma, silahların kontrolü ve küresel güvenlik tehditlerinin önlenmesi dahil üzere uluslararası barış ve güvenlikle ilgili konuları ele alır.">DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats."
+                           data-tr="DISEC, Birleşmiş Milletler Genel Kurulu'nun Birinci Komitesi'dir. Silahsızlanma, silahların kontrolü ve küresel güvenlik tehditlerinin önlenmesi dahil üzere uluslararası barış ve güvenlikle ilgili konuları ele alır.">DISEC is the First Committee of the United Nations General Assembly. It addresses matters concerning international peace and security, including disarmament, arms control, and the prevention of global security threats.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Yuşa Karakaya</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card">
                 <img src="committees/ebu.jpg" alt="EBU" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Specialized Committee" data-tr="Uzmanlık Komitesi">Specialized Committee</span>
                     <h2 class="committee-title">EBU</h2>
-                    <p class="committee-desc"
-                       data-en="The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest."
-                       data-tr="Avrupa Yayın Birliği (EBU), uluslararası yayıncılık faaliyetlerini koordine eden ve Eurovision Şarkı Yarışması dahil büyük etkinlikler düzenleyen kamu hizmeti medya kuruluşları birliğidir.">The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest."
+                           data-tr="Avrupa Yayın Birliği (EBU), uluslararası yayıncılık faaliyetlerini koordine eden ve Eurovision Şarkı Yarışması dahil büyük etkinlikler düzenleyen kamu hizmeti medya kuruluşları birliğidir.">The European Broadcasting Union (EBU) is an alliance of public service media organizations that coordinates international broadcasting activities and organizes major events, including the Eurovision Song Contest.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Masal Bozkurt</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Ata Karakaya</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Deniz Özsoy</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
 
             <article class="committee-card committee-card--wide">
                 <img src="committees/ankara-savasi.jpg" alt="Ankara Savaşı" loading="lazy" decoding="async">
                 <div class="committee-overlay">
+                    <span class="committee-proc" data-en="Joint Crisis Committee" data-tr="Müşterek Kriz Komitesi">Joint Crisis Committee</span>
                     <h2 class="committee-title" data-en="BATTLE OF ANKARA" data-tr="ANKARA SAVAŞI">ANKARA SAVAŞI</h2>
-                    <p class="committee-desc"
-                       data-en="The Battle of Ankara (1402) was a pivotal historical conflict fought between the Ottoman Empire and the Timurid Empire, marking a turning point in Anatolian history."
-                       data-tr="Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.">Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.</p>
+                    <div class="committee-stage">
+                        <p class="committee-desc"
+                           data-en="The Battle of Ankara (1402) was a pivotal historical conflict fought between the Ottoman Empire and the Timurid Empire, marking a turning point in Anatolian history."
+                           data-tr="Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.">Ankara Muharebesi (1402), Osmanlı İmparatorluğu ile Timur İmparatorluğu arasında gerçekleşen ve Anadolu tarihinde bir dönüm noktası teşkil eden önemli bir tarihsel çatışmaydı.</p>
+                        <div class="committee-board" aria-hidden="true">
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Committee Director" data-tr="Komite Direktörü">Committee Director</span>
+                                <span class="committee-board-name">Toprak Boyraz</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Assistant Director" data-tr="Asistan Direktör">Assistant Director</span>
+                                <span class="committee-board-name">Murat Kağan Türkmen</span>
+                            </div>
+                            <div class="committee-board-row">
+                                <span class="committee-board-role" data-en="Crisis Team Member" data-tr="Kriz Ekip Üyesi">Crisis Team Member</span>
+                                <span class="committee-board-name">Yağmur Kepenek</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="committee-toggle" aria-expanded="false" data-en="Board" data-tr="Akademi">Board</button>
                 </div>
             </article>
         </div>

@@ -271,8 +271,6 @@
                 document.title = isTr ? 'YKMUN - Ekip' : 'YKMUN - Team';
             } else if (/badge photo/i.test(document.title) || document.title === 'YKMUN - Yaka Kartı Fotoğrafı') {
                 document.title = isTr ? 'YKMUN - Yaka Kartı Fotoğrafı' : 'YKMUN - Badge Photo';
-            } else if (/apply \(test\)/i.test(document.title) || document.title === 'YKMUN - Başvuru (Test)') {
-                document.title = isTr ? 'YKMUN - Başvuru (Test)' : 'YKMUN - Apply (Test)';
             } else if (/appl/i.test(document.title) || document.title === 'YKMUN - Başvuru') {
                 document.title = isTr ? 'YKMUN - Başvuru' : 'YKMUN - Apply';
             }
@@ -479,6 +477,35 @@
     }
 
     const updateTeamToggleState = setupTeamCollapsible();
+
+    function setupCommitteeCards() {
+        const cards = Array.from(document.querySelectorAll('.committee-card'));
+        if (!cards.length) return;
+
+        cards.forEach((card) => {
+            const btn = card.querySelector('.committee-toggle');
+            const desc = card.querySelector('.committee-desc');
+            const board = card.querySelector('.committee-board');
+            if (!btn || !desc || !board) return;
+
+            const setBoardView = (showBoard) => {
+                card.classList.toggle('is-board', showBoard);
+                desc.setAttribute('aria-hidden', String(showBoard));
+                board.setAttribute('aria-hidden', String(!showBoard));
+                btn.setAttribute('aria-expanded', String(showBoard));
+                btn.dataset.en = showBoard ? 'Overview' : 'Board';
+                btn.dataset.tr = showBoard ? 'Özet' : 'Akademi';
+                btn.textContent = currentLang === 'tr' ? btn.dataset.tr : btn.dataset.en;
+            };
+
+            card.addEventListener('click', (event) => {
+                if (event.target.closest('a')) return;
+                setBoardView(!card.classList.contains('is-board'));
+            });
+        });
+    }
+
+    setupCommitteeCards();
 
     window.YKMUN_LANG = {
         get: () => currentLang,

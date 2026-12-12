@@ -563,6 +563,78 @@ h1, h2, h3, h4 {
     }
 }
 
+#letter.page {
+    padding-top: clamp(48px, 10vmin, 88px);
+    padding-bottom: clamp(12px, 3vmin, 28px);
+}
+
+.letter-card {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: clamp(28px, 5vmin, 52px) clamp(24px, 5vw, 52px);
+    border-radius: 14px;
+    border: 1px solid rgba(215, 255, 250, 0.22);
+    background: rgba(4, 18, 48, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 44px rgba(0, 8, 24, 0.48),
+        inset 1px 1px 2px rgba(240, 255, 253, 0.12),
+        inset -1px -1px 2px rgba(110, 200, 190, 0.06);
+}
+
+.letter-eyebrow {
+    margin: 0 0 1.1em;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(215, 255, 250, 0.68);
+}
+
+.letter-title {
+    margin: 0 0 1.15em;
+    font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+    font-weight: normal;
+    line-height: 1.18;
+    color: #fff;
+}
+
+.letter-body {
+    display: grid;
+    gap: 1.05em;
+    font-size: clamp(0.95rem, 1.35vw, 1.02rem);
+    line-height: 1.7;
+    color: rgba(242, 236, 224, 0.88);
+}
+
+.letter-body p {
+    margin: 0;
+}
+
+.letter-signoff {
+    margin-top: 0.4em;
+}
+
+.letter-sig {
+    margin-top: clamp(22px, 3.8vmin, 32px);
+    padding-top: clamp(18px, 3vmin, 26px);
+    border-top: 1px solid rgba(215, 255, 250, 0.14);
+}
+
+.letter-name {
+    margin: 0 0 0.25em;
+    font-family: "Liberation Serif", "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: clamp(1.45rem, 2.6vw, 1.8rem);
+    color: #fff;
+}
+
+.letter-role {
+    margin: 0;
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    color: rgba(242, 236, 224, 0.56);
+}
+
 #committees.page,
 #team.page {
     padding-top: clamp(48px, 10vmin, 88px);
@@ -590,6 +662,7 @@ h1, h2, h3, h4 {
     display: grid;
     place-items: center;
     padding: clamp(14px, 2vw, 22px);
+    cursor: pointer;
     transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -628,6 +701,19 @@ h1, h2, h3, h4 {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+.committee-proc {
+    display: inline-block;
+    margin-bottom: 0.45em;
+    padding: 0.22em 0.7em;
+    border-radius: 999px;
+    border: 1px solid rgba(215, 255, 250, 0.28);
+    background: rgba(122, 226, 208, 0.1);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d7fff9;
+}
+
 .committee-title {
     margin: 0 0 0.4em;
     font-family: "Times New Roman", Georgia, serif;
@@ -637,11 +723,100 @@ h1, h2, h3, h4 {
     color: #fff;
 }
 
+.committee-stage {
+    display: grid;
+    align-items: center;
+}
+
+.committee-desc,
+.committee-board {
+    grid-area: 1 / 1;
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 240ms ease;
+}
+
 .committee-desc {
     margin: 0;
     font-size: clamp(0.82rem, 1.15vw, 0.94rem);
     line-height: 1.48;
     color: rgba(242, 236, 224, 0.92);
+}
+
+.committee-board {
+    display: grid;
+    gap: 0.55em;
+    margin-top: 0.25em;
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.committee-card.is-board .committee-desc {
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.committee-card.is-board .committee-board {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .committee-desc,
+    .committee-board {
+        transition: none;
+    }
+}
+
+.committee-board-row {
+    display: grid;
+    gap: 0.1em;
+}
+
+.committee-board-role {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(215, 255, 250, 0.78);
+}
+
+.committee-board-name {
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: #fff;
+}
+
+.committee-toggle {
+    margin-top: 0.9em;
+    padding: 0.35em 0.95em;
+    border-radius: 999px;
+    border: 1px solid rgba(215, 255, 250, 0.34);
+    background: rgba(122, 226, 208, 0.1);
+    color: #eafffb;
+    font: inherit;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.committee-toggle:hover,
+.committee-toggle:focus-visible {
+    background: rgba(122, 226, 208, 0.2);
+    border-color: rgba(215, 255, 250, 0.6);
+    transform: translateY(-1px);
+}
+
+.committee-toggle:focus-visible {
+    outline: 2px solid var(--cream);
+    outline-offset: 2px;
 }
 
 .committee-card--wide {
