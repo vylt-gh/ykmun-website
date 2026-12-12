@@ -22,7 +22,7 @@
             camera: false,
             motivation: true,
             experience: true,
-            delegateProfile: true,
+            school: true,
             trainee: false
         },
         admin: {
@@ -34,8 +34,8 @@
             committees: false,
             camera: false,
             motivation: false,
-            experience: false,
-            delegateProfile: false,
+            experience: true,
+            school: true,
             trainee: false
         },
         press: {
@@ -47,8 +47,8 @@
             committees: false,
             camera: true,
             motivation: false,
-            experience: false,
-            delegateProfile: false,
+            experience: true,
+            school: true,
             trainee: false
         },
         trainee: {
@@ -61,7 +61,7 @@
             camera: false,
             motivation: true,
             experience: true,
-            delegateProfile: true,
+            school: true,
             trainee: true
         },
         group: {
@@ -74,7 +74,7 @@
             camera: false,
             motivation: false,
             experience: false,
-            delegateProfile: false,
+            school: false,
             trainee: false
         }
     };
@@ -105,18 +105,12 @@
     const prefsEl = document.getElementById('prefs');
     const cameraEl = document.getElementById('row-camera');
     const motivationEl = document.getElementById('row-motivation');
-    const birthDateEl = document.getElementById('row-birth-date');
-    const genderEl = document.getElementById('row-gender');
     const schoolEl = document.getElementById('row-school');
     const experienceEl = document.getElementById('row-experience');
+    const referencesEl = document.getElementById('row-references');
     const notesEl = document.getElementById('row-notes');
     const traineeEl = document.getElementById('row-trainee');
 
-    const DELEGATE_REQUIRED_IDS = [
-        'f-birth-date',
-        'f-gender',
-        'f-school'
-    ];
     const COMMITTEE_IDS = ['f-committee-1', 'f-committee-2', 'f-committee-3'];
     const TRAINEE_REQUIRED_IDS = ['f-trainee-q1', 'f-trainee-q2', 'f-trainee-q3', 'f-trainee-q4'];
 
@@ -139,7 +133,6 @@
         birth_date: 'f-birth-date',
         phone: 'f-phone',
         tc_number: 'f-tc',
-        gender: 'f-gender',
         school_grade: 'f-school',
         experience: 'f-experience',
         motivation: 'f-motivation',
@@ -148,7 +141,8 @@
         trainee_q1: 'f-trainee-q1',
         trainee_q2: 'f-trainee-q2',
         trainee_q3: 'f-trainee-q3',
-        trainee_q4: 'f-trainee-q4'
+        trainee_q4: 'f-trainee-q4',
+        trainee_references: 'f-references'
     };
 
     const COMMITTEE_FIELDS = {
@@ -162,9 +156,11 @@
         organisation: 'f-organisation',
         contact_name: 'f-contact',
         email: 'f-group-email',
+        phone: 'f-group-phone',
         headcount: 'f-headcount',
         member_emails: 'f-member-emails',
-        member_phones: 'f-member-phones'
+        member_phones: 'f-member-phones',
+        notes: 'f-group-notes'
     };
 
     const MAX_HEADCOUNT = 500;
@@ -322,17 +318,12 @@
         prefsEl.hidden = !config.committees;
         if (cameraEl) cameraEl.hidden = !config.camera;
         if (motivationEl) motivationEl.hidden = !config.motivation;
-        if (birthDateEl) birthDateEl.hidden = !config.delegateProfile;
-        if (genderEl) genderEl.hidden = !config.delegateProfile;
-        if (schoolEl) schoolEl.hidden = !config.delegateProfile;
+        if (schoolEl) schoolEl.hidden = !config.school;
         if (experienceEl) experienceEl.hidden = !config.experience;
-        if (notesEl) notesEl.hidden = !config.delegateProfile;
+        if (referencesEl) referencesEl.hidden = !config.trainee;
+        if (notesEl) notesEl.hidden = isGroup;
         if (traineeEl) traineeEl.hidden = !config.trainee;
 
-        for (const id of DELEGATE_REQUIRED_IDS) {
-            const el = document.getElementById(id);
-            if (el) el.required = Boolean(config.delegateProfile);
-        }
         for (const id of COMMITTEE_IDS) {
             const el = document.getElementById(id);
             if (el) el.required = Boolean(config.committees);
@@ -341,6 +332,8 @@
             const el = document.getElementById(id);
             if (el) el.required = Boolean(config.trainee);
         }
+        const schoolInput = document.getElementById('f-school');
+        if (schoolInput) schoolInput.required = Boolean(config.school);
         const motivationInput = document.getElementById('f-motivation');
         if (motivationInput) motivationInput.required = Boolean(config.motivation);
         const experienceInput = document.getElementById('f-experience');

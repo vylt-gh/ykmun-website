@@ -117,9 +117,9 @@
                 <p class="err" data-err-for="f-name" role="alert"></p>
             </div>
 
-            <div class="row" id="row-birth-date" hidden>
+            <div class="row" id="row-birth-date">
                 <label for="f-birth-date" data-en="Date of birth" data-tr="Doğum tarihi">Date of birth <span class="req" aria-hidden="true">*</span></label>
-                <input type="date" id="f-birth-date" name="birth_date" autocomplete="bday">
+                <input type="date" id="f-birth-date" name="birth_date" autocomplete="bday" required>
                 <p class="err" data-err-for="f-birth-date" role="alert"></p>
             </div>
 
@@ -149,17 +149,6 @@
                 <p class="err" data-err-for="f-tc" role="alert"></p>
             </div>
 
-            <div class="row" id="row-gender" hidden>
-                <label for="f-gender" data-en="Gender" data-tr="Cinsiyet">Gender <span class="req" aria-hidden="true">*</span></label>
-                <select id="f-gender" name="gender">
-                    <option value="">—</option>
-                    <option value="female" data-en="Female" data-tr="Kadın">Female</option>
-                    <option value="male" data-en="Male" data-tr="Erkek">Male</option>
-                    <option value="unspecified" data-en="Prefer not to say" data-tr="Belirtmek istemiyorum">Prefer not to say</option>
-                </select>
-                <p class="err" data-err-for="f-gender" role="alert"></p>
-            </div>
-
             <div class="row" id="row-school" hidden>
                 <label for="f-school" data-en="School and grade" data-tr="Okul ve sınıf">School and grade <span class="req" aria-hidden="true">*</span></label>
                 <input type="text" id="f-school" name="school_grade" autocomplete="organization"
@@ -172,6 +161,14 @@
                 <textarea id="f-experience" name="experience" rows="4"
                           maxlength="2000"></textarea>
                 <p class="err" data-err-for="f-experience" role="alert"></p>
+            </div>
+
+            <div class="row" id="row-references" hidden>
+                <label for="f-references" data-en="References" data-tr="Referanslar">References</label>
+                <textarea id="f-references" name="trainee_references" rows="3"
+                          maxlength="2000"></textarea>
+                <p class="hint" data-en="Optional — names and contact details of chairs, advisors, or organizers who can vouch for you." data-tr="İsteğe bağlı — sizi referans gösterebilecek başkan, danışman veya organizatörlerin adları ve iletişim bilgileri.">Optional — names and contact details of chairs, advisors, or organizers who can vouch for you.</p>
+                <p class="err" data-err-for="f-references" role="alert"></p>
             </div>
 
             <fieldset class="row prefs" id="prefs">
@@ -288,7 +285,7 @@
 
             <!-- Photo upload + sticker editor -->
             <div class="row photo-section" id="row-photo">
-                <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo</label>
+                <label for="f-photo" data-en="Photo (optional)" data-tr="Fotoğraf (isteğe bağlı)">Photo (optional)</label>
                 <p class="hint" id="hint-photo"
                    data-en="Upload a photo of yourself. It will be printed on your conference badge."
                    data-tr="Kendi fotoğrafınızı yükleyin. Konferans yaka kartınıza basılacaktır.">Upload a photo of yourself. It will be printed on your conference badge.</p>
@@ -402,6 +399,13 @@
             </div>
 
             <div class="row">
+                <label for="f-group-phone" data-en="Phone number" data-tr="Telefon numarası">Phone number <span class="req" aria-hidden="true">*</span></label>
+                <input type="tel" id="f-group-phone" name="phone"
+                       autocomplete="tel" required maxlength="40">
+                <p class="err" data-err-for="f-group-phone" role="alert"></p>
+            </div>
+
+            <div class="row">
                 <label for="f-headcount" data-en="Number of delegates" data-tr="Delege sayısı">Number of delegates <span class="req" aria-hidden="true">*</span></label>
                 <input type="number" id="f-headcount" name="headcount" inputmode="numeric"
                        min="1" max="500" step="1" required aria-describedby="hint-headcount">
@@ -425,6 +429,12 @@
                           placeholder="0555 000 00 00&#10;0555 111 11 11"></textarea>
                 <p class="hint" data-en="One phone number per line." data-tr="Her satıra bir telefon numarası yazın.">One phone number per line.</p>
                 <p class="err" data-err-for="f-member-phones" role="alert"></p>
+            </div>
+
+            <div class="row">
+                <label for="f-group-notes" data-en="Anything else you would like to add" data-tr="Eklemek istedikleriniz">Anything else you would like to add</label>
+                <textarea id="f-group-notes" name="notes" rows="3" maxlength="2000"></textarea>
+                <p class="err" data-err-for="f-group-notes" role="alert"></p>
             </div>
 
             <p class="hint">

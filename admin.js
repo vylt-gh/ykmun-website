@@ -37,13 +37,6 @@
         ['trainee', 'Trainee']
     ];
 
-    const GENDER_OPTIONS = [
-        ['', '—'],
-        ['female', 'Female'],
-        ['male', 'Male'],
-        ['unspecified', 'Prefer not to say']
-    ];
-
     const GROUP_TYPE_OPTIONS = [
         ['School', 'School'],
         ['University', 'University'],
@@ -63,11 +56,11 @@
     ];
 
     const APP_CARD_FIELDS = ['id', 'full_name', 'status', 'email', 'phone', 'tc_number',
-        'birth_date', 'gender', 'school_grade', 'experience',
+        'birth_date', 'school_grade', 'experience',
         'motivation', 'notes', 'committee_1', 'committee_2',
         'committee_3', 'payment_state', 'application_type',
         'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
-        'trainee_q4', 'photo_path'];
+        'trainee_q4', 'trainee_references', 'photo_path'];
 
     const APP_SEARCH_KEYS = ['full_name', 'email', 'phone', 'tc_number',
         'application_type', 'camera_model', 'school_grade'];
@@ -104,11 +97,11 @@
             dataKey: 'delegations',
             noun: ['delegation', 'delegations'],
             placeholder: 'Search school, contact, email, phone...',
-            searchKeys: ['organisation', 'contact_name', 'email', 'group_type',
+            searchKeys: ['organisation', 'contact_name', 'email', 'phone', 'group_type',
                 'member_emails', 'member_phones'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
-                'contact_name', 'email', 'headcount', 'member_emails',
-                'member_phones'],
+                'contact_name', 'email', 'phone', 'headcount', 'member_emails',
+                'member_phones', 'notes'],
             card: buildDelegationCard
         },
         badges: {
@@ -437,7 +430,7 @@
         const birthDate = row.birth_date && /^\d{4}-\d{2}-\d{2}$/.test(row.birth_date)
             ? row.birth_date.split('-').reverse().join('.')
             : row.birth_date;
-        const profile = [birthDate, row.gender, row.school_grade].filter(Boolean);
+        const profile = [birthDate, row.school_grade].filter(Boolean);
         if (profile.length) meta.appendChild(metaLine(profile.join(' · ')));
 
         const preferences = [row.committee_1, row.committee_2, row.committee_3].filter(Boolean);
@@ -454,7 +447,8 @@
             ['Question 1', 'trainee_q1', row.trainee_q1 || ''],
             ['Question 2', 'trainee_q2', row.trainee_q2 || ''],
             ['Question 3', 'trainee_q3', row.trainee_q3 || ''],
-            ['Question 4', 'trainee_q4', row.trainee_q4 || '']
+            ['Question 4', 'trainee_q4', row.trainee_q4 || ''],
+            ['References', 'trainee_references', row.trainee_references || '']
         ].filter(([, , val]) => canEdit || Boolean(val));
 
         const detailsEl = buildDetailsDrawer('applications', row.id, longFields, 'Responses', 'responses');
@@ -468,7 +462,6 @@
                 textRow('applications', 'Phone', 'phone', row.id, row.phone || ''),
                 textRow('applications', 'T.C. No', 'tc_number', row.id, row.tc_number || ''),
                 dateRow('applications', 'Birth', 'birth_date', row.id, row.birth_date || ''),
-                selectRow('applications', 'Gender', 'gender', row.id, row.gender || '', GENDER_OPTIONS),
                 textRow('applications', 'School', 'school_grade', row.id, row.school_grade || '')
             ]);
         }
@@ -529,7 +522,7 @@
         const meta = document.createElement('div');
         meta.className = 'card-meta';
 
-        const details = [row.group_type, row.contact_name, row.email].filter(Boolean);
+        const details = [row.group_type, row.contact_name, row.email, row.phone].filter(Boolean);
         if (row.headcount) {
             details.push(row.headcount + (row.headcount === 1 ? ' delegate' : ' delegates'));
         }
@@ -542,13 +535,15 @@
                 textRow('delegations', 'Org', 'organisation', row.id, row.organisation || '', { required: true }),
                 selectRow('delegations', 'Type', 'group_type', row.id, row.group_type || 'School', GROUP_TYPE_OPTIONS),
                 textRow('delegations', 'Contact', 'contact_name', row.id, row.contact_name || '', { required: true }),
-                textRow('delegations', 'Email', 'email', row.id, row.email || '', { required: true })
+                textRow('delegations', 'Email', 'email', row.id, row.email || '', { required: true }),
+                textRow('delegations', 'Phone', 'phone', row.id, row.phone || '')
             ]);
         }
 
         const memberFields = [
             ['All member emails', 'member_emails', row.member_emails || ''],
-            ['All member phone numbers', 'member_phones', row.member_phones || '']
+            ['All member phone numbers', 'member_phones', row.member_phones || ''],
+            ['Notes', 'notes', row.notes || '']
         ].filter(([, , val]) => canEdit || Boolean(val));
         const detailsEl = buildDetailsDrawer('delegations', row.id, memberFields, 'Members', 'members');
 
