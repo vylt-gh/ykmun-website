@@ -659,48 +659,11 @@ hr.lang-sep {
     letter-spacing: 0.02em;
 }
 
-.scenario-badge--crisis {
-    font-family: inherit;
-    font-size: 0.78em;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 0.2em 0.7em;
-    border-radius: 999px;
-    border: 1px solid rgba(240, 201, 138, 0.45);
-    background: rgba(240, 201, 138, 0.08);
-    color: #f0c98a;
-}
-
-.scenario-note {
-    margin: 0;
-    padding: 0.6em 0.85em;
-    border-left: 2px solid rgba(240, 201, 138, 0.55);
-    background: rgba(240, 201, 138, 0.06);
-    border-radius: 0 6px 6px 0;
-    font-size: 0.88em;
-    line-height: 1.5;
-    color: rgba(242, 236, 224, 0.86);
-}
-
 .scenario-prompt {
     margin: 0;
     font-size: 0.95em;
     line-height: 1.6;
     color: rgba(242, 236, 224, 0.86);
-}
-
-.scenario-list {
-    margin: 0;
-    padding-left: 1.25em;
-    display: grid;
-    gap: 0.3em;
-    font-size: 0.9em;
-    line-height: 1.5;
-    color: rgba(242, 236, 224, 0.78);
-}
-
-.scenario-list li::marker {
-    color: rgba(215, 255, 250, 0.55);
 }
 
 .scenario-reply-label {
