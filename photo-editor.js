@@ -464,10 +464,19 @@
             const sw = Math.max(1, Math.min(photoCanvas.width - sx, Math.round(cropRect.w)));
             const sh = Math.max(1, Math.min(photoCanvas.height - sy, Math.round(cropRect.h)));
 
+            const srcW = loadedPhoto.naturalWidth || loadedPhoto.width;
+            const srcH = loadedPhoto.naturalHeight || loadedPhoto.height;
+            const scaleX = srcW / photoCanvas.width;
+            const scaleY = srcH / photoCanvas.height;
+
             const cropped = document.createElement('canvas');
             cropped.width = sw;
             cropped.height = sh;
-            cropped.getContext('2d').drawImage(loadedPhoto, sx, sy, sw, sh, 0, 0, sw, sh);
+            cropped.getContext('2d').drawImage(
+                loadedPhoto,
+                sx * scaleX, sy * scaleY, sw * scaleX, sh * scaleY,
+                0, 0, sw, sh
+            );
 
             loadedPhoto = cropped;
             photoCanvas.width = sw;
