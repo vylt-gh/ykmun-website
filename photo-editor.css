@@ -74,6 +74,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 38px;
     padding: 0.42em 0.85em;
     border: 1px solid rgba(215, 255, 250, 0.34);
     border-radius: 8px;
@@ -83,7 +84,50 @@
     font-size: 0.86em;
     text-decoration: none;
     cursor: pointer;
+    touch-action: manipulation;
     transition: border-color 140ms ease, background 140ms ease;
+}
+
+.photo-btn.is-active {
+    border-color: rgba(122, 226, 208, 0.9);
+    background: rgba(122, 226, 208, 0.24);
+    color: #eafffb;
+}
+
+.photo-btn--primary {
+    border-color: rgba(122, 226, 208, 0.78);
+    background: rgba(122, 226, 208, 0.2);
+    color: #eafffb;
+    font-weight: 600;
+}
+
+.photo-btn--primary:hover,
+.photo-btn--primary:focus-visible {
+    border-color: #7ae2d0;
+    background: rgba(122, 226, 208, 0.3);
+}
+
+.photo-crop-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    padding: 0.6em 0.75em;
+    border: 1px solid rgba(122, 226, 208, 0.28);
+    border-radius: 10px;
+    background: rgba(1, 23, 68, 0.45);
+}
+
+.photo-crop-bar[hidden] {
+    display: none;
+}
+
+.photo-crop-ratios,
+.photo-crop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
 }
 
 .photo-btn:hover,
@@ -113,12 +157,16 @@
 .photo-canvas {
     display: block;
     max-width: 100%;
-    max-height: 420px;
+    max-height: min(60vh, 420px);
     border-radius: 8px;
     border: 1px solid rgba(242, 236, 224, 0.2);
     background: #020918;
     touch-action: none;
     cursor: grab;
+}
+
+.photo-canvas.is-cropping {
+    cursor: crosshair;
 }
 
 .photo-canvas.is-dragging {
@@ -187,6 +235,7 @@
 }
 
 .sticker-text-bar input[type="text"] {
+    min-width: 0;
     padding: 0.45em 0.75em;
     font-size: 0.92em;
 }
@@ -270,4 +319,25 @@
     border-radius: 10px;
     border: 1px solid rgba(215, 255, 250, 0.3);
     object-fit: contain;
+}
+
+@media (max-width: 560px) {
+    .photo-toolbar .photo-btn,
+    .photo-crop-actions .photo-btn {
+        flex: 1 1 auto;
+    }
+
+    .photo-crop-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .photo-crop-ratios .photo-btn {
+        flex: 1 1 0;
+        padding-inline: 0.5em;
+    }
+
+    .sticker-inspector-row {
+        grid-template-columns: 4.5em 1fr;
+    }
 }

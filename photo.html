@@ -67,8 +67,22 @@
                 <div class="photo-editor" id="photo-editor" hidden>
                     <div class="photo-toolbar">
                         <button type="button" class="photo-btn" id="photo-change-btn" data-en="Change photo" data-tr="Fotoğrafı değiştir">Change photo</button>
+                        <button type="button" class="photo-btn" id="photo-crop-btn" data-en="Crop" data-tr="Kırp">Crop</button>
                         <button type="button" class="photo-btn photo-btn--danger" id="photo-remove-btn" data-en="Remove" data-tr="Kaldır">Remove</button>
                         <button type="button" class="photo-btn" id="sticker-clear-btn" hidden data-en="Clear stickers" data-tr="Çıkartmaları temizle">Clear stickers</button>
+                    </div>
+
+                    <div class="photo-crop-bar" id="photo-crop-bar" hidden>
+                        <div class="photo-crop-ratios" role="group" aria-label="Crop aspect ratio">
+                            <button type="button" class="photo-btn is-active" data-crop-ratio="free" data-en="Free" data-tr="Serbest">Free</button>
+                            <button type="button" class="photo-btn" data-crop-ratio="1">1:1</button>
+                            <button type="button" class="photo-btn" data-crop-ratio="0.75">3:4</button>
+                            <button type="button" class="photo-btn" data-crop-ratio="1.333333">4:3</button>
+                        </div>
+                        <div class="photo-crop-actions">
+                            <button type="button" class="photo-btn photo-btn--primary" id="photo-crop-apply" data-en="Apply crop" data-tr="Kırpmayı uygula">Apply crop</button>
+                            <button type="button" class="photo-btn photo-btn--danger" id="photo-crop-cancel" data-en="Cancel" data-tr="İptal">Cancel</button>
+                        </div>
                     </div>
 
                     <div class="photo-stage-wrap">
