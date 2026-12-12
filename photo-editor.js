@@ -38,6 +38,7 @@
         let nextStickerUid = 1;
         let dragState = null;
         let cropMode = false;
+        let cropMandatory = false;
         const cropAspect = 1;
         let cropRect = { x: 0, y: 0, w: 0, h: 0 };
         let cropDrag = null;
@@ -403,13 +404,15 @@
             };
         }
 
-        function enterCropMode() {
+        function enterCropMode(mandatory = false) {
             if (!loadedPhoto || !photoCanvas) return;
             cropMode = true;
+            cropMandatory = Boolean(mandatory);
             cropDrag = null;
             fitCropRect(cropAspect);
             if (photoCropBtn) photoCropBtn.classList.add('is-active');
             if (photoCropBar) photoCropBar.hidden = false;
+            if (photoCropCancelBtn) photoCropCancelBtn.hidden = cropMandatory;
             if (stickerTrayWrap) stickerTrayWrap.hidden = true;
             photoCanvas.classList.add('is-cropping');
             renderCanvas(true);
@@ -417,9 +420,11 @@
 
         function exitCropMode() {
             cropMode = false;
+            cropMandatory = false;
             cropDrag = null;
             if (photoCropBtn) photoCropBtn.classList.remove('is-active');
             if (photoCropBar) photoCropBar.hidden = true;
+            if (photoCropCancelBtn) photoCropCancelBtn.hidden = false;
             if (stickerTrayWrap) stickerTrayWrap.hidden = false;
             if (photoCanvas) photoCanvas.classList.remove('is-cropping');
             if (loadedPhoto) renderCanvas(true);
@@ -543,8 +548,8 @@
 
         if (photoCropBtn) {
             photoCropBtn.addEventListener('click', () => {
-                if (cropMode) exitCropMode();
-                else enterCropMode();
+                if (cropMode && !cropMandatory) exitCropMode();
+                else if (!cropMode) enterCropMode(false);
             });
         }
         if (photoCropApplyBtn) photoCropApplyBtn.addEventListener('click', applyCrop);
@@ -571,8 +576,12 @@
                 photoCanvas.height = h;
                 if (photoDropzone) photoDropzone.hidden = true;
                 if (photoEditor) photoEditor.hidden = false;
-                exitCropMode();
-                renderCanvas(true);
+                if (Math.abs(w - h) > 2) {
+                    enterCropMode(true);
+                } else {
+                    exitCropMode();
+                    renderCanvas(true);
+                }
             };
             img.onerror = () => {
                 URL.revokeObjectURL(objectUrl);
@@ -596,6 +605,7 @@
 
         async function exportCompositedPhoto() {
             if (!loadedPhoto || !photoCanvas) return null;
+            if (cropMode) applyCrop();
             const out = document.createElement('canvas');
             out.width = photoCanvas.width;
             out.height = photoCanvas.height;

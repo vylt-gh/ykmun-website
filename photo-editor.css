@@ -111,7 +111,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 0.5em;
     padding: 0.6em 0.75em;
     border: 1px solid rgba(122, 226, 208, 0.28);
@@ -121,11 +121,6 @@
 
 .photo-crop-bar[hidden] {
     display: none;
-}
-
-.photo-crop-label {
-    font-size: 0.84em;
-    color: rgba(242, 236, 224, 0.78);
 }
 
 .photo-crop-actions {
