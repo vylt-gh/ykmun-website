@@ -51,29 +51,57 @@
         ['Other', 'Other']
     ];
 
-    // Two tables, one panel. The card shape differs enough that each is built
-    // separately, but everything around the list — tabs, search, status filter,
-    // count, read-only note — is shared rather than duplicated per table.
+    const COMMITTEE_OPTIONS = [
+        ['', '—'],
+        ['UNDP', 'UNDP'],
+        ['UNHRC', 'UNHRC'],
+        ['ILO', 'ILO'],
+        ['AEGIS', 'AEGIS'],
+        ['J-DISEC', 'J-DISEC'],
+        ['EBU', 'EBU'],
+        ['Ankara Savaşı', 'Ankara Savaşı']
+    ];
+
+    const APP_CARD_FIELDS = ['id', 'full_name', 'status', 'email', 'phone', 'tc_number',
+        'birth_date', 'gender', 'school_grade', 'experience',
+        'motivation', 'notes', 'committee_1', 'committee_2',
+        'committee_3', 'payment_state', 'application_type',
+        'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
+        'trainee_q4', 'photo_path'];
+
+    const APP_SEARCH_KEYS = ['full_name', 'email', 'phone', 'tc_number',
+        'application_type', 'camera_model', 'school_grade'];
+
+    function appTypeView(type, singular, plural) {
+        return {
+            table: 'applications',
+            dataKey: 'applications',
+            noun: [singular, plural],
+            placeholder: 'Search name, email, phone, T.C. no...',
+            searchKeys: APP_SEARCH_KEYS,
+            cardFields: APP_CARD_FIELDS,
+            filter: (row) => (row.application_type || 'delegate') === type,
+            card: buildApplicationCard
+        };
+    }
+
     const VIEWS = {
         applications: {
             table: 'applications',
+            dataKey: 'applications',
             noun: ['application', 'applications'],
             placeholder: 'Search name, email, phone, T.C. no...',
-            searchKeys: ['full_name', 'email', 'phone', 'tc_number',
-                'application_type', 'camera_model', 'school_grade'],
-            // Everything a card shows, in one list. Used to decide whether the
-            // cards on screen are already the right ones and can be left
-            // alone — see paint().
-            cardFields: ['id', 'full_name', 'status', 'email', 'phone', 'tc_number',
-                'birth_date', 'gender', 'school_grade', 'experience',
-                'motivation', 'notes', 'committee_1', 'committee_2',
-                'committee_3', 'payment_state', 'application_type',
-                'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
-                'trainee_q4', 'photo_path'],
+            searchKeys: APP_SEARCH_KEYS,
+            cardFields: APP_CARD_FIELDS,
             card: buildApplicationCard
         },
+        delegate: appTypeView('delegate', 'delegate', 'delegates'),
+        admin: appTypeView('admin', 'admin', 'admins'),
+        press: appTypeView('press', 'press', 'press'),
+        trainee: appTypeView('trainee', 'trainee', 'trainees'),
         delegations: {
             table: 'delegations',
+            dataKey: 'delegations',
             noun: ['delegation', 'delegations'],
             placeholder: 'Search school, contact, email, phone...',
             searchKeys: ['organisation', 'contact_name', 'email', 'group_type',
@@ -85,6 +113,7 @@
         },
         badges: {
             table: null,
+            dataKey: 'badges',
             noun: ['badge photo', 'badge photos'],
             placeholder: 'Search name or role...',
             searchKeys: ['name', 'role', 'path'],
@@ -281,10 +310,12 @@
     // keystroke, the cards do not.
     function match() {
         const source = VIEWS[view];
+        const dataKey = source.dataKey || view;
         const query = searchInput.value.trim().toLowerCase();
         const status = statusFilter.value;
 
-        const visible = rows[view].filter((row) => {
+        const visible = rows[dataKey].filter((row) => {
+            if (source.filter && !source.filter(row)) return false;
             if (view !== 'badges' && status && (row.status || 'pending') !== status) return false;
             if (!query) return true;
             return source.searchKeys.some((key) =>
@@ -300,13 +331,14 @@
 
     function paint(visible) {
         const source = VIEWS[view];
+        const dataKey = source.dataKey || view;
 
         // Every card carries five controls, so rebuilding the list is the
         // expensive part of this page. Keyed on what the cards would show: if
         // none of that changed, what is already on screen is correct and is
         // left untouched. The separators are control characters, which cannot
         // occur in the data, so two different lists cannot share a key.
-        const key = view + '|' + (loadError[view] ? 'error' : 'ok') + '|' +
+        const key = view + '|' + (loadError[dataKey] ? 'error' : 'ok') + '|' +
             visible.map((row) =>
                 source.cardFields.map((field) => row[field]).join('\u0000')
             ).join('\u001f');
@@ -324,7 +356,7 @@
 
         listEl.textContent = '';
         emptyEl.style.display = visible.length ? 'none' : 'block';
-        emptyEl.textContent = loadError[view]
+        emptyEl.textContent = loadError[dataKey]
             ? 'Could not load ' + source.noun[1] + '.'
             : 'No matching ' + source.noun[1] + '.';
 
@@ -462,9 +494,9 @@
             const prefs = document.createElement('div');
             prefs.className = 'edit-grid';
             prefs.append(
-                textRow('applications', '1st', 'committee_1', row.id, row.committee_1 || ''),
-                textRow('applications', '2nd', 'committee_2', row.id, row.committee_2 || ''),
-                textRow('applications', '3rd', 'committee_3', row.id, row.committee_3 || '')
+                selectRow('applications', '1st', 'committee_1', row.id, row.committee_1 || '', COMMITTEE_OPTIONS),
+                selectRow('applications', '2nd', 'committee_2', row.id, row.committee_2 || '', COMMITTEE_OPTIONS),
+                selectRow('applications', '3rd', 'committee_3', row.id, row.committee_3 || '', COMMITTEE_OPTIONS)
             );
             actions.appendChild(prefs);
         }
@@ -672,7 +704,10 @@
 
     function selectRow(table, label, column, id, value, options) {
         const select = document.createElement('select');
-        for (const [val, text] of options) {
+        const opts = value && !options.some(([val]) => val === value)
+            ? [...options, [value, value]]
+            : options;
+        for (const [val, text] of opts) {
             const option = document.createElement('option');
             option.value = val;
             option.textContent = text;

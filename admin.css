@@ -143,6 +143,7 @@ h1, h2, h3, h4 {
    one it is showing. */
 .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: clamp(14px, 3vmin, 22px);
 }
