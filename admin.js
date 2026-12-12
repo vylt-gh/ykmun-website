@@ -98,10 +98,10 @@
             noun: ['delegation', 'delegations'],
             placeholder: 'Search school, contact, email, phone...',
             searchKeys: ['organisation', 'contact_name', 'email', 'phone', 'group_type',
-                'member_emails', 'member_phones', 'member_experiences'],
+                'member_names', 'member_emails', 'member_phones', 'member_experiences'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
-                'contact_name', 'email', 'phone', 'headcount', 'member_emails',
-                'member_phones', 'member_experiences', 'notes'],
+                'contact_name', 'email', 'phone', 'headcount', 'member_names', 'member_emails',
+                'member_phones', 'member_experiences', 'roster_path', 'notes'],
             card: buildDelegationCard
         },
         badges: {
@@ -539,6 +539,7 @@
         }
 
         for (const value of details) meta.appendChild(metaLine(value));
+        if (row.roster_path) meta.appendChild(buildRosterControl(row.roster_path));
 
         let editDrawer = null;
         if (canEdit) {
@@ -552,6 +553,7 @@
         }
 
         const memberFields = [
+            ['All member names', 'member_names', row.member_names || ''],
             ['All member emails', 'member_emails', row.member_emails || ''],
             ['All member phone numbers', 'member_phones', row.member_phones || ''],
             ['All member MUN experiences', 'member_experiences', row.member_experiences || ''],
@@ -569,7 +571,7 @@
             numberRow('delegations', 'Delegates', 'headcount', row.id, row.headcount)
         );
         if (canEdit) {
-            bar.appendChild(deleteButton(() => deleteTableRow('delegations', row.id, null)));
+            bar.appendChild(deleteButton(() => deleteTableRow('delegations', row.id, row.roster_path, 'delegation-rosters')));
         }
         actions.appendChild(bar);
 
@@ -867,6 +869,46 @@
         return wrap;
     }
 
+    function buildRosterControl(path) {
+        const wrap = document.createElement('div');
+        wrap.className = 'photo-control';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-ghost photo-btn';
+        const cleanName = path.replace(/^\d+-/, '') || 'delegation-roster';
+        btn.textContent = 'Download roster (' + cleanName + ')';
+
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+                const { data, error } = await client.storage
+                    .from('delegation-rosters')
+                    .createSignedUrl(path, 3600);
+                if (error || !data || !data.signedUrl) throw error || new Error('no signed url');
+                const resp = await fetch(data.signedUrl);
+                if (!resp.ok) throw new Error('download failed: ' + resp.status);
+                const blob = await resp.blob();
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objUrl;
+                a.download = cleanName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+            } catch (err) {
+                console.error('roster download failed', err);
+                showSaveError('Could not load roster file.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        wrap.appendChild(btn);
+        return wrap;
+    }
+
     function buildBadgeCard(item) {
         const card = document.createElement('article');
         card.className = 'card';
@@ -905,7 +947,7 @@
         return card;
     }
 
-    async function deleteTableRow(table, id, photoPath) {
+    async function deleteTableRow(table, id, storagePath, storageBucket = 'application-photos') {
         try {
             const { data, error } = await client
                 .from(table)
@@ -917,11 +959,11 @@
                 throw error || new Error('no rows deleted');
             }
 
-            if (photoPath) {
+            if (storagePath) {
                 try {
-                    await client.storage.from('application-photos').remove([photoPath]);
+                    await client.storage.from(storageBucket).remove([storagePath]);
                 } catch (storageErr) {
-                    console.warn('photo cleanup failed', storageErr);
+                    console.warn('storage cleanup failed', storageErr);
                 }
             }
 

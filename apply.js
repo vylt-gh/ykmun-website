@@ -158,6 +158,7 @@
         email: 'f-group-email',
         phone: 'f-group-phone',
         headcount: 'f-headcount',
+        member_names: 'f-member-names',
         member_emails: 'f-member-emails',
         member_phones: 'f-member-phones',
         member_experiences: 'f-member-experiences',
@@ -165,6 +166,10 @@
     };
 
     const MAX_HEADCOUNT = 500;
+    const MAX_ROSTER_BYTES = 10 * 1024 * 1024;
+    const ROSTER_EXT_RE = /\.(xlsx|xls|ods|csv)$/i;
+    const GROUP_LIST_IDS = ['f-member-names', 'f-member-emails', 'f-member-phones', 'f-member-experiences'];
+    const rosterInput = document.getElementById('f-roster');
 
     // Bump when kvkk.html changes what is being consented to.
     const CONSENT_VERSION = '2026-11-17';
@@ -555,10 +560,43 @@
         return row;
     }
 
+    function validateRosterFile(file) {
+        if (!file) return '';
+        if (!ROSTER_EXT_RE.test(file.name || '')) {
+            return isTr()
+                ? 'Lütfen .xlsx, .xls, .ods veya .csv dosyası seçin.'
+                : 'Please choose a .xlsx, .xls, .ods, or .csv file.';
+        }
+        if (file.size > MAX_ROSTER_BYTES) {
+            return isTr()
+                ? 'Dosya boyutu en fazla 10 MB olabilir.'
+                : 'File size must be 10 MB or less.';
+        }
+        return '';
+    }
+
+    function syncGroupListRequired() {
+        const file = rosterInput && rosterInput.files && rosterInput.files[0];
+        const hasValidFile = Boolean(file && !validateRosterFile(file));
+        for (const id of GROUP_LIST_IDS) {
+            const el = document.getElementById(id);
+            if (el) el.required = !hasValidFile;
+        }
+    }
+
+    if (rosterInput) {
+        rosterInput.addEventListener('change', () => {
+            const file = rosterInput.files && rosterInput.files[0];
+            const errMsg = validateRosterFile(file);
+            setFieldError('f-roster', errMsg);
+            syncGroupListRequired();
+        });
+    }
+
     // The submit dance both forms share: disable the button, say what is
     // happening, and either replace the form with the confirmation screen or
     // say what went wrong.
-    async function send(form, table, payload, button, status, doneTitleText, exportedPhoto) {
+    async function send(form, table, payload, button, status, doneTitleText, exportedPhoto, rosterFile) {
         button.disabled = true;
         setStatus(status, isTr() ? 'Gönderiliyor…' : 'Submitting…');
 
@@ -588,12 +626,37 @@
                 payload.photo_path = path;
             }
 
+            if (rosterFile) {
+                if (!client || !client.storage) {
+                    fail(isTr()
+                        ? 'Dosya yüklenemedi. Lütfen tekrar deneyin.'
+                        : 'Could not upload file. Please try again.', status);
+                    button.disabled = false;
+                    return;
+                }
+                const safeName = (rosterFile.name || 'roster.xlsx').replace(/[^a-z0-9._-]/gi, '_');
+                const path = `${Date.now()}-${safeName}`;
+                const { error: uploadErr } = await client.storage.from('delegation-rosters').upload(path, rosterFile, {
+                    contentType: rosterFile.type || 'application/octet-stream',
+                    upsert: false
+                });
+                if (uploadErr) {
+                    console.error('roster upload failed', uploadErr);
+                    fail(isTr()
+                        ? 'Delege listesi yüklenemedi. Lütfen tekrar deneyin.'
+                        : 'Could not upload delegate list. Please try again.', status);
+                    button.disabled = false;
+                    return;
+                }
+                payload.roster_path = path;
+            }
+
             let { error } = await client
                 .from(table)
                 .insert(payload);
 
-            if (error && error.code === 'PGRST204' && payload.photo_path) {
-                const { photo_path: _omit, ...fallback } = payload;
+            if (error && error.code === 'PGRST204' && (payload.photo_path || payload.roster_path)) {
+                const { photo_path: _omitPhoto, roster_path: _omitRoster, ...fallback } = payload;
                 ({ error } = await client.from(table).insert(fallback));
             }
 
@@ -662,12 +725,20 @@
 
     groupForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        const rosterFile = rosterInput && rosterInput.files && rosterInput.files[0];
+        const rosterErr = validateRosterFile(rosterFile);
+        if (rosterErr) {
+            setFieldError('f-roster', rosterErr);
+            rosterInput.focus();
+            return;
+        }
+        syncGroupListRequired();
         if (!validate(groupForm, GROUP_FIELDS)) return;
 
         const payload = collect(groupForm, GROUP_FIELDS);
 
         await send(groupForm, 'delegations', payload, groupButton, groupStatus,
-            isTr() ? 'Delegasyon kaydedildi' : 'Delegation submitted', null);
+            isTr() ? 'Delegasyon kaydedildi' : 'Delegation submitted', null, rosterFile || null);
     });
 
     // Language toggle updates on apply page
