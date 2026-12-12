@@ -123,7 +123,11 @@
     display: none;
 }
 
-.photo-crop-ratios,
+.photo-crop-label {
+    font-size: 0.84em;
+    color: rgba(242, 236, 224, 0.78);
+}
+
 .photo-crop-actions {
     display: flex;
     flex-wrap: wrap;

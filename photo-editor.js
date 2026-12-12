@@ -17,9 +17,6 @@
         const photoCropBar = document.getElementById('photo-crop-bar');
         const photoCropApplyBtn = document.getElementById('photo-crop-apply');
         const photoCropCancelBtn = document.getElementById('photo-crop-cancel');
-        const photoCropRatioBtns = photoCropBar
-            ? Array.from(photoCropBar.querySelectorAll('[data-crop-ratio]'))
-            : [];
         const photoRemoveBtn = document.getElementById('photo-remove-btn');
         const stickerClearBtn = document.getElementById('sticker-clear-btn');
         const stickerTrayWrap = document.querySelector('.sticker-tray-wrap');
@@ -41,7 +38,7 @@
         let nextStickerUid = 1;
         let dragState = null;
         let cropMode = false;
-        let cropAspect = null;
+        const cropAspect = 1;
         let cropRect = { x: 0, y: 0, w: 0, h: 0 };
         let cropDrag = null;
 
@@ -406,39 +403,11 @@
             };
         }
 
-        function setCropAspect(raw) {
-            cropAspect = raw === 'free' ? null : Number(raw);
-            for (const btn of photoCropRatioBtns) {
-                btn.classList.toggle('is-active', btn.dataset.cropRatio === raw);
-            }
-            if (!photoCanvas) return;
-            if (!cropAspect) return;
-            const cw = photoCanvas.width;
-            const ch = photoCanvas.height;
-            const cx = cropRect.x + cropRect.w / 2;
-            const cy = cropRect.y + cropRect.h / 2;
-            let w = cropRect.w;
-            let h = w / cropAspect;
-            if (h > ch) {
-                h = ch;
-                w = h * cropAspect;
-            }
-            if (w > cw) {
-                w = cw;
-                h = w / cropAspect;
-            }
-            const x = Math.max(0, Math.min(cw - w, cx - w / 2));
-            const y = Math.max(0, Math.min(ch - h, cy - h / 2));
-            cropRect = { x, y, w, h };
-            renderCanvas(true);
-        }
-
         function enterCropMode() {
             if (!loadedPhoto || !photoCanvas) return;
             cropMode = true;
             cropDrag = null;
-            setCropAspect('free');
-            fitCropRect(null);
+            fitCropRect(cropAspect);
             if (photoCropBtn) photoCropBtn.classList.add('is-active');
             if (photoCropBar) photoCropBar.hidden = false;
             if (stickerTrayWrap) stickerTrayWrap.hidden = true;
@@ -544,12 +513,14 @@
                 const anchorTop = type.includes('n') ? bottom : top;
                 if (type === 'n' || type === 's') {
                     w = h * cropAspect;
-                    left = Math.max(0, Math.min(cw - w, sr.x + sr.w / 2 - w / 2));
                     if (w > cw) { w = cw; h = w / cropAspect; }
+                    left = Math.max(0, Math.min(cw - w, sr.x + sr.w / 2 - w / 2));
+                    if (type === 'n') top = bottom - h;
                 } else if (type === 'w' || type === 'e') {
                     h = w / cropAspect;
-                    top = Math.max(0, Math.min(ch - h, sr.y + sr.h / 2 - h / 2));
                     if (h > ch) { h = ch; w = h * cropAspect; }
+                    top = Math.max(0, Math.min(ch - h, sr.y + sr.h / 2 - h / 2));
+                    if (type === 'w') left = right - w;
                 } else {
                     if (w / h > cropAspect) w = h * cropAspect;
                     else h = w / cropAspect;
@@ -578,9 +549,6 @@
         }
         if (photoCropApplyBtn) photoCropApplyBtn.addEventListener('click', applyCrop);
         if (photoCropCancelBtn) photoCropCancelBtn.addEventListener('click', exitCropMode);
-        for (const btn of photoCropRatioBtns) {
-            btn.addEventListener('click', () => setCropAspect(btn.dataset.cropRatio));
-        }
 
         function loadPhotoFile(file) {
             if (!validateImageFile(file, photoInput)) return;
