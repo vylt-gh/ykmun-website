@@ -1,4 +1,4 @@
-/* Shared badge photo & sticker canvas editor used by applytest.js and photo.js. */
+/* Shared badge photo & sticker canvas editor used by apply.js and photo.js. */
 (() => {
     'use strict';
 
@@ -101,8 +101,7 @@
             updateInspector();
         }
 
-        function makeSvgSticker(id, label, svgMarkup, width, height) {
-            const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+        function makeImageSticker(id, label, uri, width, height) {
             const img = new Image();
             img.onload = () => {
                 if (loadedPhoto) renderCanvas(true);
@@ -112,37 +111,8 @@
         }
 
         const STICKERS = [
-            makeSvgSticker('ykmun27', "YKMUN '27", `
-                <svg xmlns="http://www.w3.org/2000/svg" width="220" height="84" viewBox="0 0 220 84">
-                    <rect x="3" y="3" width="214" height="78" rx="18" fill="#012265" stroke="#7ae2d0" stroke-width="5"/>
-                    <text x="110" y="52" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="30" fill="#f2ece0" letter-spacing="3">YKMUN '27</text>
-                </svg>`, 200, 76),
-            makeSvgSticker('delegate', 'DELEGATE', `
-                <svg xmlns="http://www.w3.org/2000/svg" width="210" height="72" viewBox="0 0 210 72">
-                    <rect x="3" y="3" width="204" height="66" rx="33" fill="#7ae2d0" stroke="#000c24" stroke-width="4"/>
-                    <text x="105" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="25" fill="#000c24" letter-spacing="3">DELEGATE</text>
-                </svg>`, 190, 65),
-            makeSvgSticker('point-of-order', 'POINT OF ORDER!', `
-                <svg xmlns="http://www.w3.org/2000/svg" width="240" height="90" viewBox="0 0 240 90">
-                    <path d="M16 8 H224 A12 12 0 0 1 236 20 V56 A12 12 0 0 1 224 68 H74 L48 86 L54 68 H16 A12 12 0 0 1 4 56 V20 A12 12 0 0 1 16 8 Z" fill="#f2ece0" stroke="#012265" stroke-width="5"/>
-                    <text x="120" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="20" fill="#012265" letter-spacing="1">POINT OF ORDER!</text>
-                </svg>`, 210, 79),
-            makeSvgSticker('veto', 'VETO!', `
-                <svg xmlns="http://www.w3.org/2000/svg" width="160" height="74" viewBox="0 0 160 74">
-                    <rect x="4" y="4" width="152" height="66" rx="10" fill="rgba(165,30,30,0.92)" stroke="#f3beb2" stroke-width="4"/>
-                    <text x="80" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="32" fill="#fff" letter-spacing="4">VETO!</text>
-                </svg>`, 150, 69),
-            makeSvgSticker('crisis', 'CRISIS', `
-                <svg xmlns="http://www.w3.org/2000/svg" width="176" height="72" viewBox="0 0 176 72">
-                    <rect x="3" y="3" width="170" height="66" rx="14" fill="#231906" stroke="#f0c98a" stroke-width="4"/>
-                    <text x="88" y="46" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="28" fill="#f0c98a" letter-spacing="4">CRISIS</text>
-                </svg>`, 166, 68),
-            makeSvgSticker('press', 'PRESS', `
-                <svg xmlns="http://www.w3.org/2000/svg" width="170" height="72" viewBox="0 0 170 72">
-                    <rect x="3" y="3" width="164" height="66" rx="14" fill="#000c24" stroke="#f2ece0" stroke-width="4"/>
-                    <circle cx="34" cy="36" r="10" fill="#e79a86"/>
-                    <text x="102" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="26" fill="#f2ece0" letter-spacing="3">PRESS</text>
-                </svg>`, 160, 68)
+            makeImageSticker('crown', 'Crown', 'stickers/crown.png', 190, 113),
+            makeImageSticker('gavel', 'Gavel', 'stickers/gavel.png', 190, 137)
         ];
 
         function hitTestSticker(cx, cy) {
@@ -258,7 +228,9 @@
         function loadPhotoFile(file) {
             setPhotoError('');
             if (!file) return;
-            if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+            const validType = /^image\/(png|jpe?g|webp)$/i.test(file.type)
+                || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
+            if (!validType) {
                 if (photoInput) photoInput.value = '';
                 setPhotoError(isTr()
                     ? 'Lütfen PNG, JPG veya WebP formatında bir fotoğraf seçin.'
@@ -476,7 +448,7 @@
                     const m = getTwoPointerMetrics();
                     const s = pinchState.sticker;
                     const nextScale = pinchState.startScale * (m.dist / pinchState.startDist);
-                    s.scale = Math.max(0.4, Math.min(2.5, Number(nextScale.toFixed(2))));
+                    s.scale = Math.max(0.4, Math.min(4, Number(nextScale.toFixed(2))));
                     s.rotation = normalizeDeg(pinchState.startRotation + (m.angle - pinchState.startAngle));
                     s.x = Math.max(0, Math.min(photoCanvas.width, pinchState.startX + (m.midX - pinchState.startMidX)));
                     s.y = Math.max(0, Math.min(photoCanvas.height, pinchState.startY + (m.midY - pinchState.startMidY)));

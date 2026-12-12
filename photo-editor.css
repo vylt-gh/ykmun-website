@@ -1,4 +1,4 @@
-/* Photo upload & sticker editor for /applytest. */
+/* Photo upload & sticker editor for /apply and /photo. */
 
 .photo-dropzone {
     display: grid;
@@ -22,6 +22,10 @@
 .photo-dropzone.is-dragover {
     border-color: rgba(122, 226, 208, 0.85);
     background: rgba(122, 226, 208, 0.08);
+}
+
+.photo-dropzone.is-invalid {
+    border-color: #d98b7a;
 }
 
 .photo-dropzone:focus-visible {

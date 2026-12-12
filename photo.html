@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="apply.css">
-    <link rel="stylesheet" href="applytest.css">
+    <link rel="stylesheet" href="photo-editor.css">
     <link rel="stylesheet" href="nav.css">
 </head>
 <body>
@@ -53,6 +53,9 @@
 
             <div class="row photo-section" id="row-photo">
                 <label for="f-photo" data-en="Photo" data-tr="Fotoğraf">Photo <span class="req" aria-hidden="true">*</span></label>
+                <p class="hint" id="hint-photo"
+                   data-en="Upload a photo of yourself. It will be printed on your conference badge."
+                   data-tr="Kendi fotoğrafınızı yükleyin. Konferans yaka kartınıza basılacaktır.">Upload a photo of yourself. It will be printed on your conference badge.</p>
 
                 <input type="file" id="f-photo" accept="image/png,image/jpeg,image/webp" hidden>
 
@@ -75,7 +78,7 @@
                     <div class="sticker-inspector" id="sticker-inspector" hidden>
                         <div class="sticker-inspector-row">
                             <label for="sticker-size" data-en="Size" data-tr="Boyut">Size</label>
-                            <input type="range" id="sticker-size" min="0.4" max="2.5" step="0.05" value="1">
+                            <input type="range" id="sticker-size" min="0.4" max="4" step="0.05" value="1">
                         </div>
                         <div class="sticker-inspector-row">
                             <label for="sticker-rotate" data-en="Rotate" data-tr="Döndür">Rotate</label>
