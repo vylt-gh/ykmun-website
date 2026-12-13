@@ -451,18 +451,26 @@
             meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg', canEdit ? row : null));
         }
 
+        const appType = row.application_type || 'delegate';
+        const isDelegate = appType === 'delegate';
+        const isPress = appType === 'press';
+        const isTrainee = appType === 'trainee';
+
         // Long-form text lives in a collapsed drawer so cards stay uniform and
-        // scannable in the grid. Editors can edit every response in place.
+        // scannable in the grid. Editors can edit responses that belong to the
+        // applicant's role (plus any legacy non-empty values).
         const longFields = [
-            ['Experience', 'experience', row.experience || ''],
-            ['Motivation', 'motivation', row.motivation || ''],
-            ['Notes', 'notes', row.notes || ''],
-            ['Question 1', 'trainee_q1', row.trainee_q1 || ''],
-            ['Question 2', 'trainee_q2', row.trainee_q2 || ''],
-            ['Question 3', 'trainee_q3', row.trainee_q3 || ''],
-            ['Question 4', 'trainee_q4', row.trainee_q4 || ''],
-            ['References', 'trainee_references', row.trainee_references || '']
-        ].filter(([, , val]) => canEdit || Boolean(val));
+            ['Experience', 'experience', row.experience || '', true],
+            ['Motivation', 'motivation', row.motivation || '', isDelegate || isTrainee],
+            ['Notes', 'notes', row.notes || '', true],
+            ['Question 1', 'trainee_q1', row.trainee_q1 || '', isTrainee],
+            ['Question 2', 'trainee_q2', row.trainee_q2 || '', isTrainee],
+            ['Question 3', 'trainee_q3', row.trainee_q3 || '', isTrainee],
+            ['Question 4', 'trainee_q4', row.trainee_q4 || '', isTrainee],
+            ['References', 'trainee_references', row.trainee_references || '', isTrainee]
+        ]
+            .filter(([, , val, inForm]) => Boolean(val) || (canEdit && inForm))
+            .map(([label, col, val]) => [label, col, val]);
 
         const detailsEl = buildDetailsDrawer('applications', row.id, longFields, 'Responses', 'responses');
 
@@ -481,9 +489,6 @@
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
-
-        const isDelegate = (row.application_type || 'delegate') === 'delegate';
-        const isPress = row.application_type === 'press';
 
         const bar = document.createElement('div');
         bar.className = 'action-bar';
@@ -555,12 +560,14 @@
         }
 
         const memberFields = [
-            ['All member names', 'member_names', row.member_names || ''],
-            ['All member emails', 'member_emails', row.member_emails || ''],
-            ['All member phone numbers', 'member_phones', row.member_phones || ''],
-            ['All member MUN experiences', 'member_experiences', row.member_experiences || ''],
-            ['Notes', 'notes', row.notes || '']
-        ].filter(([, , val]) => canEdit || Boolean(val));
+            ['All member names', 'member_names', row.member_names || '', !row.roster_path],
+            ['All member emails', 'member_emails', row.member_emails || '', !row.roster_path],
+            ['All member phone numbers', 'member_phones', row.member_phones || '', !row.roster_path],
+            ['All member MUN experiences', 'member_experiences', row.member_experiences || '', !row.roster_path],
+            ['Notes', 'notes', row.notes || '', true]
+        ]
+            .filter(([, , val, inForm]) => Boolean(val) || (canEdit && inForm))
+            .map(([label, col, val]) => [label, col, val]);
         const detailsEl = buildDetailsDrawer('delegations', row.id, memberFields, 'Members', 'members');
 
         const actions = document.createElement('div');
