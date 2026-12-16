@@ -304,13 +304,13 @@
         function validateImageFile(file, inputEl) {
             setPhotoError('');
             if (!file) return false;
-            const validType = /^image\/(png|jpe?g|webp)$/i.test(file.type)
-                || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
+            const validType = (/^image\//i.test(file.type) && !/^image\/svg\+xml$/i.test(file.type))
+                || (!file.type && /\.(png|jpe?g|webp|avif|heic|heif|jxl|tiff?|bmp|gif)$/i.test(file.name || ''));
             if (!validType) {
                 if (inputEl) inputEl.value = '';
                 setPhotoError(isTr()
-                    ? 'Lütfen PNG, JPG veya WebP formatında bir fotoğraf seçin.'
-                    : 'Please choose a PNG, JPG, or WebP image.');
+                    ? 'Lütfen geçerli bir görsel dosyası seçin.'
+                    : 'Please choose a valid image file.');
                 return false;
             }
             if (file.size > MAX_FILE_BYTES) {
@@ -599,7 +599,9 @@
             img.onerror = () => {
                 URL.revokeObjectURL(objectUrl);
                 if (photoInput) photoInput.value = '';
-                setPhotoError(isTr() ? 'Fotoğraf yüklenemedi.' : 'Could not load that image.');
+                setPhotoError(isTr()
+                    ? 'Bu görsel tarayıcınızda açılamadı. Lütfen JPG veya PNG deneyin.'
+                    : 'Could not open that image in your browser. Please try JPG or PNG.');
             };
             img.src = objectUrl;
         }
