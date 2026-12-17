@@ -98,10 +98,10 @@
             noun: ['delegation', 'delegations'],
             placeholder: 'Search school, contact, email, phone...',
             searchKeys: ['organisation', 'contact_name', 'email', 'phone', 'group_type',
-                'member_names', 'member_emails', 'member_phones', 'member_experiences'],
+                'member_names', 'member_emails', 'member_phones', 'member_tckns', 'member_experiences'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'phone', 'headcount', 'member_names', 'member_emails',
-                'member_phones', 'member_experiences', 'roster_path', 'notes'],
+                'member_phones', 'member_tckns', 'member_experiences', 'roster_path', 'notes'],
             card: buildDelegationCard
         },
         badges: {
@@ -563,6 +563,7 @@
             ['All member names', 'member_names', row.member_names || '', !row.roster_path],
             ['All member emails', 'member_emails', row.member_emails || '', !row.roster_path],
             ['All member phone numbers', 'member_phones', row.member_phones || '', !row.roster_path],
+            ['All member T.C. identity numbers', 'member_tckns', row.member_tckns || '', !row.roster_path],
             ['All member MUN experiences', 'member_experiences', row.member_experiences || '', !row.roster_path],
             ['Notes', 'notes', row.notes || '', true]
         ]
@@ -956,11 +957,11 @@
 
     function buildRosterControl(path) {
         const wrap = document.createElement('div');
-        wrap.className = 'photo-control';
+        wrap.className = 'card-photo-row';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn-ghost photo-btn';
+        btn.className = 'photo-view-btn';
         const cleanName = path.replace(/^\d+-/, '') || 'delegation-roster';
         btn.textContent = 'Download roster (' + cleanName + ')';
 

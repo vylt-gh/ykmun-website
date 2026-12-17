@@ -63,6 +63,7 @@
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (submitBtn.disabled) return;
 
         for (const p of form.querySelectorAll('.err')) p.textContent = '';
         for (const el of form.querySelectorAll('.is-invalid')) el.classList.remove('is-invalid');

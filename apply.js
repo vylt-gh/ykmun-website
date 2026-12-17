@@ -67,7 +67,12 @@
         group: {
             key: 'group',
             title: { en: 'Delegation registration', tr: 'Delegasyon kaydı' },
-            note: null,
+            note: {
+                en: 'Need more details? Call the Secretary General:',
+                tr: 'Daha fazla bilgi için Genel Sekreteri arayın:'
+            },
+            noteTel: '+905495785018',
+            notePhoneDisplay: '+90 549 578 50 18',
             button: { en: 'Submit', tr: 'Gönder' },
             type: null,
             committees: false,
@@ -161,6 +166,7 @@
         member_names: 'f-member-names',
         member_emails: 'f-member-emails',
         member_phones: 'f-member-phones',
+        member_tckns: 'f-member-tckns',
         member_experiences: 'f-member-experiences',
         notes: 'f-group-notes'
     };
@@ -168,7 +174,7 @@
     const MAX_HEADCOUNT = 500;
     const MAX_ROSTER_BYTES = 10 * 1024 * 1024;
     const ROSTER_EXT_RE = /\.(xlsx|xls|ods|csv)$/i;
-    const GROUP_LIST_IDS = ['f-member-names', 'f-member-emails', 'f-member-phones', 'f-member-experiences'];
+    const GROUP_LIST_IDS = ['f-member-names', 'f-member-emails', 'f-member-phones', 'f-member-tckns', 'f-member-experiences'];
     const rosterInput = document.getElementById('f-roster');
 
     // Bump when kvkk.html changes what is being consented to.
@@ -313,6 +319,26 @@
         if (first) first.focus();
     }
 
+    function renderFormNote(config) {
+        if (!formNote) return;
+        formNote.textContent = '';
+        if (!config || !config.note) {
+            formNote.hidden = true;
+            return;
+        }
+        const label = document.createElement('span');
+        label.textContent = t(config.note);
+        formNote.appendChild(label);
+        if (config.noteTel && config.notePhoneDisplay) {
+            const link = document.createElement('a');
+            link.className = 'form-note-phone';
+            link.href = 'tel:' + config.noteTel;
+            link.textContent = config.notePhoneDisplay;
+            formNote.appendChild(link);
+        }
+        formNote.hidden = false;
+    }
+
     function showRole(next) {
         const config = ROLES[next];
         if (!config) return;
@@ -323,10 +349,7 @@
         panelEl.hidden = false;
 
         formTitle.textContent = t(config.title);
-        if (formNote) {
-            formNote.textContent = t(config.note);
-            formNote.hidden = !config.note;
-        }
+        renderFormNote(config);
 
         const isGroup = next === 'group';
         personForm.hidden = isGroup;
@@ -368,6 +391,7 @@
         clearErrors(groupForm);
         setStatus(personStatus, '');
         setStatus(groupStatus, '');
+        for (const update of charCounters) update();
 
         const url = new URL(location.href);
         url.searchParams.set('as', config.key);
@@ -747,6 +771,7 @@
 
     groupForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (groupButton.disabled) return;
         const rosterFile = rosterInput && rosterInput.files && rosterInput.files[0];
         const rosterErr = validateRosterFile(rosterFile);
         if (rosterErr) {
@@ -768,10 +793,7 @@
         photoEditorCtrl.syncLang();
         if (role) {
             formTitle.textContent = t(role.title);
-            if (formNote) {
-                formNote.textContent = t(role.note);
-                formNote.hidden = !role.note;
-            }
+            renderFormNote(role);
             personButton.textContent = t(role.button);
             groupButton.textContent = t(role.button);
         }
