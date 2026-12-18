@@ -483,24 +483,31 @@
         if (!cards.length) return;
 
         cards.forEach((card) => {
-            const btn = card.querySelector('.committee-toggle');
             const desc = card.querySelector('.committee-desc');
             const board = card.querySelector('.committee-board');
-            if (!btn || !desc || !board) return;
+            if (!desc || !board) return;
+
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-pressed', 'false');
 
             const setBoardView = (showBoard) => {
                 card.classList.toggle('is-board', showBoard);
+                card.setAttribute('aria-pressed', String(showBoard));
                 desc.setAttribute('aria-hidden', String(showBoard));
                 board.setAttribute('aria-hidden', String(!showBoard));
-                btn.setAttribute('aria-expanded', String(showBoard));
-                btn.dataset.en = showBoard ? 'Overview' : 'Board';
-                btn.dataset.tr = showBoard ? 'Özet' : 'Akademi';
-                btn.textContent = currentLang === 'tr' ? btn.dataset.tr : btn.dataset.en;
             };
 
             card.addEventListener('click', (event) => {
                 if (event.target.closest('a')) return;
                 setBoardView(!card.classList.contains('is-board'));
+            });
+
+            card.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setBoardView(!card.classList.contains('is-board'));
+                }
             });
         });
     }
