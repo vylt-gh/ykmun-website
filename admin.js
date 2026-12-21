@@ -7,6 +7,7 @@
     const signoutBtn = document.getElementById('signout');
     const searchInput = document.getElementById('search');
     const statusFilter = document.getElementById('status-filter');
+    const badgeRoleFilter = document.getElementById('badge-role-filter');
     const listEl = document.getElementById('list');
     const emptyEl = document.getElementById('empty');
     const countEl = document.getElementById('count');
@@ -325,10 +326,12 @@
         const dataKey = source.dataKey || view;
         const query = searchInput.value.trim().toLowerCase();
         const status = statusFilter.value;
+        const badgeRole = badgeRoleFilter ? badgeRoleFilter.value : '';
 
         const visible = rows[dataKey].filter((row) => {
             if (source.filter && !source.filter(row)) return false;
             if (view !== 'badges' && status && (row.status || 'pending') !== status) return false;
+            if (view === 'badges' && badgeRole && row.role !== badgeRole) return false;
             if (!query) return true;
             return source.searchKeys.some((key) =>
                 String(row[key] || '').toLowerCase().includes(query)
@@ -403,8 +406,11 @@
         }
 
         searchInput.placeholder = VIEWS[next].placeholder;
-        statusFilter.disabled = next === 'badges';
-        if (next === 'badges' && !badgesLoaded) {
+        const isBadges = next === 'badges';
+        statusFilter.hidden = isBadges;
+        statusFilter.disabled = isBadges;
+        if (badgeRoleFilter) badgeRoleFilter.hidden = !isBadges;
+        if (isBadges && !badgesLoaded) {
             await load('badges');
         }
         render();
@@ -1155,4 +1161,5 @@
         searchTimer = setTimeout(render, 150);
     });
     statusFilter.addEventListener('change', render);
+    if (badgeRoleFilter) badgeRoleFilter.addEventListener('change', render);
 })();
