@@ -68,7 +68,7 @@
         'motivation', 'notes', 'committee_1', 'committee_2',
         'committee_3', 'payment_state', 'application_type',
         'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
-        'trainee_q4', 'trainee_references', 'photo_path'];
+        'trainee_q4', 'trainee_references', 'photo_path', 'created_at'];
 
     const APP_SEARCH_KEYS = ['full_name', 'email', 'phone', 'tc_number',
         'application_type', 'camera_model', 'school_grade'];
@@ -109,7 +109,7 @@
                 'member_names', 'member_emails', 'member_phones', 'member_tckns', 'member_experiences'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'phone', 'headcount', 'member_names', 'member_emails',
-                'member_phones', 'member_tckns', 'member_experiences', 'roster_path', 'notes'],
+                'member_phones', 'member_tckns', 'member_experiences', 'roster_path', 'notes', 'created_at'],
             card: buildDelegationCard
         },
         badges: {
@@ -461,6 +461,7 @@
         const preferences = [row.committee_1, row.committee_2, row.committee_3].filter(Boolean);
         if (preferences.length) meta.appendChild(metaLine('Committees: ' + preferences.join(' · ')));
         if (row.camera_model) meta.appendChild(metaLine('Camera: ' + row.camera_model));
+        if (row.created_at) meta.appendChild(timestampLine(row.created_at));
         if (row.photo_path || canEdit) {
             meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg', canEdit ? row : null));
         }
@@ -560,6 +561,7 @@
         }
 
         for (const value of details) meta.appendChild(metaLine(value));
+        if (row.created_at) meta.appendChild(timestampLine(row.created_at));
         if (row.roster_path) meta.appendChild(buildRosterControl(row.roster_path));
 
         let editDrawer = null;
@@ -694,6 +696,14 @@
         const line = document.createElement('div');
         line.className = 'card-meta-line';
         line.textContent = text;
+        return line;
+    }
+
+    function timestampLine(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return metaLine(String(iso));
+        const line = metaLine(d.toLocaleString());
+        line.title = String(Math.floor(d.getTime() / 1000));
         return line;
     }
 
@@ -1029,7 +1039,7 @@
         const meta = document.createElement('div');
         meta.className = 'card-meta';
         if (item.created_at) {
-            meta.appendChild(metaLine(new Date(item.created_at).toLocaleString()));
+            meta.appendChild(timestampLine(item.created_at));
         }
         meta.appendChild(buildPhotoControl(item.path, item.name));
 
