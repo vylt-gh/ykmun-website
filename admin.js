@@ -27,7 +27,14 @@
         delegate: 'Delegate',
         admin: 'Admin',
         press: 'Press',
-        trainee: 'Trainee'
+        trainee: 'Trainee',
+        chair: 'Chair',
+        staff: 'Staff',
+        academy: 'Academy',
+        secretariat: 'Secretariat',
+        security: 'Security',
+        entertainment: 'Entertainment',
+        executive: 'Executive'
     };
 
     const TYPE_OPTIONS = [
@@ -258,7 +265,8 @@
     async function loadBadges() {
         const folders = [
             { prefix: '', role: '' },
-            ...['delegate', 'admin', 'press', 'trainee', 'chair', 'staff'].map((r) => ({
+            ...['delegate', 'admin', 'press', 'trainee', 'chair', 'staff',
+                'academy', 'secretariat', 'security', 'entertainment', 'executive'].map((r) => ({
                 prefix: 'badges/' + r,
                 role: r
             }))
