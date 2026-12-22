@@ -68,7 +68,7 @@
         'motivation', 'notes', 'committee_1', 'committee_2',
         'committee_3', 'payment_state', 'application_type',
         'camera_model', 'trainee_q1', 'trainee_q2', 'trainee_q3',
-        'trainee_q4', 'trainee_references', 'photo_path', 'created_at'];
+        'trainee_q4', 'trainee_references', 'photo_path', 'created_at', 'deleted_at'];
 
     const APP_SEARCH_KEYS = ['full_name', 'email', 'phone', 'tc_number',
         'application_type', 'camera_model', 'school_grade'];
@@ -109,7 +109,7 @@
                 'member_names', 'member_emails', 'member_phones', 'member_tckns', 'member_experiences'],
             cardFields: ['id', 'organisation', 'status', 'group_type',
                 'contact_name', 'email', 'phone', 'headcount', 'member_names', 'member_emails',
-                'member_phones', 'member_tckns', 'member_experiences', 'roster_path', 'notes', 'created_at'],
+                'member_phones', 'member_tckns', 'member_experiences', 'roster_path', 'notes', 'created_at', 'deleted_at'],
             card: buildDelegationCard
         },
         badges: {
@@ -330,7 +330,15 @@
 
         const visible = rows[dataKey].filter((row) => {
             if (source.filter && !source.filter(row)) return false;
-            if (view !== 'badges' && status && (row.status || 'pending') !== status) return false;
+            if (view !== 'badges') {
+                const isDeleted = Boolean(row.deleted_at);
+                if (status === 'deleted') {
+                    if (!isDeleted) return false;
+                } else {
+                    if (isDeleted) return false;
+                    if (status && (row.status || 'pending') !== status) return false;
+                }
+            }
             if (view === 'badges' && badgeRole && row.role !== badgeRole) return false;
             if (!query) return true;
             return source.searchKeys.some((key) =>
@@ -442,6 +450,7 @@
         const paid = isPaidState(row.payment_state);
         pills.append(typePill(row.application_type), statusPill(row.status));
         if (paid) pills.append(paidPill());
+        if (row.deleted_at) pills.append(deletedPill());
 
         head.append(name, pills);
 
@@ -512,7 +521,11 @@
             checkboxRow('applications', 'Paid', 'payment_state', row.id, paid, 'paid', 'unpaid')
         );
         if (canEdit) {
-            bar.appendChild(deleteButton(() => deleteTableRow('applications', row.id, row.photo_path)));
+            if (row.deleted_at) {
+                bar.appendChild(restoreButton(() => setDeletedAt('applications', row.id, null)));
+            } else {
+                bar.appendChild(deleteButton(() => setDeletedAt('applications', row.id, new Date().toISOString())));
+            }
         }
         actions.appendChild(bar);
 
@@ -550,7 +563,14 @@
         name.className = 'card-name';
         name.textContent = row.organisation || '(no name)';
 
-        head.append(name, statusPill(row.status));
+        if (row.deleted_at) {
+            const delPills = document.createElement('div');
+            delPills.className = 'card-pills';
+            delPills.append(statusPill(row.status), deletedPill());
+            head.append(name, delPills);
+        } else {
+            head.append(name, statusPill(row.status));
+        }
 
         const meta = document.createElement('div');
         meta.className = 'card-meta';
@@ -597,7 +617,11 @@
             numberRow('delegations', 'Delegates', 'headcount', row.id, row.headcount)
         );
         if (canEdit) {
-            bar.appendChild(deleteButton(() => deleteTableRow('delegations', row.id, row.roster_path, 'delegation-rosters')));
+            if (row.deleted_at) {
+                bar.appendChild(restoreButton(() => setDeletedAt('delegations', row.id, null)));
+            } else {
+                bar.appendChild(deleteButton(() => setDeletedAt('delegations', row.id, new Date().toISOString())));
+            }
         }
         actions.appendChild(bar);
 
@@ -697,6 +721,30 @@
         line.className = 'card-meta-line';
         line.textContent = text;
         return line;
+    }
+
+    function deletedPill() {
+        const pill = document.createElement('span');
+        pill.className = 'pill pill-rejected';
+        pill.textContent = 'Deleted';
+        return pill;
+    }
+
+    function restoreButton(onRestore) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'photo-view-btn';
+        btn.textContent = 'Restore';
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = 'Restoring…';
+            const ok = await onRestore();
+            if (!ok) {
+                btn.disabled = false;
+                btn.textContent = 'Restore';
+            }
+        });
+        return btn;
     }
 
     function timestampLine(iso) {
@@ -954,12 +1002,6 @@
                         throw dbErr || new Error('no rows updated');
                     }
 
-                    if (path) {
-                        await client.storage.from('application-photos').remove([path]).catch((err) => {
-                            console.warn('old photo cleanup failed', err);
-                        });
-                    }
-
                     editableApp.photo_path = newPath;
                     badgesLoaded = false;
                     paintedKey = null;
@@ -1043,64 +1085,31 @@
         }
         meta.appendChild(buildPhotoControl(item.path, item.name));
 
-        if (canEdit) {
-            const actions = document.createElement('div');
-            actions.className = 'card-actions';
-            const bar = document.createElement('div');
-            bar.className = 'action-bar';
-            bar.appendChild(deleteButton(() => deleteBadgeFile(item)));
-            actions.appendChild(bar);
-            card.append(head, meta, actions);
-        } else {
-            card.append(head, meta);
-        }
+        card.append(head, meta);
         return card;
     }
 
-    async function deleteTableRow(table, id, storagePath, storageBucket = 'application-photos') {
+    async function setDeletedAt(table, id, deletedAt) {
         try {
             const { data, error } = await client
                 .from(table)
-                .delete()
+                .update({ deleted_at: deletedAt })
                 .eq('id', id)
-                .select('id');
+                .select('id, deleted_at');
 
             if (error || !data || data.length === 0) {
-                throw error || new Error('no rows deleted');
+                throw error || new Error('no rows updated');
             }
 
-            if (storagePath) {
-                try {
-                    await client.storage.from(storageBucket).remove([storagePath]);
-                } catch (storageErr) {
-                    console.warn('storage cleanup failed', storageErr);
-                }
-            }
-
-            rows[table] = rows[table].filter((r) => r.id !== id);
+            const row = rows[table].find((r) => r.id === id);
+            if (row) row.deleted_at = data[0].deleted_at;
             render();
             return true;
         } catch (err) {
-            console.error('delete failed', err);
-            showSaveError('Could not delete. You may not have permission, or the connection dropped.');
-            return false;
-        }
-    }
-
-    async function deleteBadgeFile(item) {
-        try {
-            const { error } = await client.storage
-                .from('application-photos')
-                .remove([item.path]);
-
-            if (error) throw error;
-
-            rows.badges = rows.badges.filter((b) => b.path !== item.path);
-            render();
-            return true;
-        } catch (err) {
-            console.error('badge delete failed', err);
-            showSaveError('Could not delete badge photo. You may not have permission, or the connection dropped.');
+            console.error((deletedAt ? 'soft delete' : 'restore') + ' failed', err);
+            showSaveError(deletedAt
+                ? 'Could not delete. You may not have permission, or the connection dropped.'
+                : 'Could not restore. You may not have permission, or the connection dropped.');
             return false;
         }
     }
