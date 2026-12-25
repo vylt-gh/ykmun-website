@@ -1114,6 +1114,7 @@
         btn.className = 'photo-view-btn';
         const cleanName = path.replace(/^\d+-/, '') || 'delegation-roster';
         btn.textContent = 'Download roster (' + cleanName + ')';
+        btn.title = cleanName;
 
         btn.addEventListener('click', async () => {
             btn.disabled = true;
