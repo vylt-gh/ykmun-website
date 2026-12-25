@@ -3,6 +3,7 @@
 
     const app = document.getElementById('app');
     const userBadge = document.getElementById('user-badge');
+    const exportCsvBtn = document.getElementById('export-csv');
     const refreshBtn = document.getElementById('refresh');
     const signoutBtn = document.getElementById('signout');
     const searchInput = document.getElementById('search');
@@ -1173,6 +1174,46 @@
     // be immediate for the count to feel live. The cards are the expensive
     // half, so they follow a short pause instead of every keystroke.
     let searchTimer = null;
+
+    function csvEscape(value) {
+        if (value == null) return '';
+        let str = String(value);
+        // Prevent Excel/Sheets formula injection while preserving normal phone numbers like +90...
+        if (/^[=@\t\r]/.test(str) || (/^[+-]/.test(str) && !/^[+-]?\d[\d\s()-]*$/.test(str))) {
+            str = "'" + str;
+        }
+        return /[",\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    }
+
+    function exportCurrentViewCsv() {
+        const visible = match();
+        if (!visible.length) return;
+
+        const keySet = new Set();
+        for (const row of visible) {
+            for (const key of Object.keys(row)) keySet.add(key);
+        }
+        const headers = Array.from(keySet);
+        const lines = [
+            headers.map(csvEscape).join(','),
+            ...visible.map((row) => headers.map((h) => csvEscape(row[h])).join(','))
+        ];
+
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `ykmun-${view}-${stamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', exportCurrentViewCsv);
+    }
 
     searchInput.addEventListener('input', () => {
         match();
