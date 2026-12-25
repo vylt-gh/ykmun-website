@@ -36,7 +36,8 @@
         secretariat: 'Secretariat',
         security: 'Security',
         entertainment: 'Entertainment',
-        executive: 'Executive'
+        executive: 'Executive',
+        photo: 'Unlinked photo'
     };
 
     const TYPE_OPTIONS = [
@@ -119,7 +120,7 @@
             noun: ['badge photo', 'badge photos'],
             placeholder: 'Search name or role...',
             searchKeys: ['name', 'role', 'path'],
-            cardFields: ['path', 'created_at'],
+            cardFields: ['path', 'created_at', 'name', 'role', 'deleted_at'],
             card: buildBadgeCard
         }
     };
@@ -130,13 +131,27 @@
 
     let client;
     let canEdit = false;
+    let authorized = false;
     let view = 'applications';
+    let sessionEpoch = 0;
+    let controlUid = 0;
+
+    function resolveBadgeMeta(item) {
+        const app = rows.applications.find((a) => a.photo_path === item.path);
+        return {
+            name: (app && app.full_name) || item.name || item.path,
+            role: (app && app.application_type) || item.folderRole || item.role || 'photo',
+            deleted_at: app ? app.deleted_at || '' : ''
+        };
+    }
 
     // ---- session --------------------------------------------------------
 
     let prompting = false;
     let leaving = false;
     let saveErrTimer = null;
+    let searchTimer = null;
+    let paintedKey = null;
 
     function showSaveError(msg) {
         if (!saveErrorEl) return;
@@ -151,10 +166,23 @@
     function promptLogin() {
         if (prompting) return;
         prompting = true;
+        sessionEpoch++;
+        authorized = false;
+        canEdit = false;
         app.style.display = 'none';
+        clearTimeout(searchTimer);
+        clearTimeout(saveErrTimer);
+        if (saveErrorEl) saveErrorEl.hidden = true;
+        searchInput.value = '';
+        statusFilter.value = '';
+        if (badgeRoleFilter) badgeRoleFilter.value = '';
+        listEl.textContent = '';
         rows.applications = [];
         rows.delegations = [];
         rows.badges = [];
+        loadError.applications = null;
+        loadError.delegations = null;
+        loadError.badges = null;
         badgesLoaded = false;
         paintedKey = null;
 
@@ -181,6 +209,7 @@
         app.style.display = 'block';
         const staffRole = window.YKMUNAuth.role(session);
         userBadge.textContent = window.YKMUNAuth.roleLabel(session) || 'Staff';
+        authorized = Boolean(staffRole);
         canEdit = staffRole === 'editor';
         readonlyNote.hidden = canEdit;
 
@@ -191,7 +220,7 @@
             return;
         }
 
-        await loadAll();
+        await loadAll(view === 'badges');
     }
 
     (async function init() {
@@ -215,6 +244,7 @@
 
     if (refreshBtn) {
         refreshBtn.addEventListener('click', async () => {
+            if (!authorized) return;
             refreshBtn.disabled = true;
             try {
                 await loadAll(view === 'badges' || badgesLoaded);
@@ -237,9 +267,11 @@
     // ---- data -----------------------------------------------------------
 
     async function loadAll(includeBadges = false) {
+        const epoch = sessionEpoch;
         const targets = ['applications', 'delegations'];
         if (includeBadges) targets.push('badges');
         await Promise.all(targets.map(load));
+        if (epoch !== sessionEpoch) return;
         render();
     }
 
@@ -275,49 +307,62 @@
         ];
 
         const results = await Promise.all(folders.map(async ({ prefix, role }) => {
-            const { data, error } = await client.storage
-                .from('application-photos')
-                .list(prefix, { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } });
-            if (error) return { error, items: [] };
-            const items = (data || [])
-                .filter((obj) => obj && obj.name && obj.id)
-                .map((obj) => {
+            const items = [];
+            let offset = 0;
+            while (true) {
+                const { data, error } = await client.storage
+                    .from('application-photos')
+                    .list(prefix, { limit: PAGE_SIZE, offset, sortBy: { column: 'created_at', order: 'desc' } });
+                if (error) return { error, items, prefix };
+                const batch = data || [];
+                for (const obj of batch) {
+                    if (!obj || !obj.name || !obj.id) continue;
                     const path = prefix ? `${prefix}/${obj.name}` : obj.name;
-                    const app = rows.applications.find((a) => a.photo_path === path);
-                    return {
+                    items.push({
                         id: obj.id,
-                        role: role || (app && app.application_type) || 'photo',
-                        name: (app && app.full_name) || obj.name,
+                        folderRole: role,
+                        role: role || 'photo',
+                        name: obj.name,
                         path,
                         created_at: obj.created_at || ''
-                    };
-                });
-            return { error: null, items };
+                    });
+                }
+                if (batch.length < PAGE_SIZE) break;
+                offset += PAGE_SIZE;
+            }
+            return { error: null, items, prefix };
         }));
 
         const firstErr = results.find((res) => res.error);
         const items = results.flatMap((res) => res.items);
         items.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-        return { data: items, error: items.length === 0 && firstErr ? firstErr.error : null };
+        return {
+            data: items,
+            error: items.length === 0 && firstErr ? firstErr.error : null,
+            partialError: items.length > 0 && firstErr ? firstErr : null
+        };
     }
 
     async function load(name) {
+        const epoch = sessionEpoch;
         try {
             const result = name === 'badges' ? await loadBadges() : await loadTable(name);
+            if (epoch !== sessionEpoch) return;
             loadError[name] = result.error || null;
             rows[name] = result.error ? [] : result.data;
-            if (name === 'badges' && !result.error) badgesLoaded = true;
+            if (name === 'badges' && !result.error && !result.partialError) badgesLoaded = true;
+            if (result.partialError) {
+                showSaveError('Some badge photo folders could not be loaded.');
+                console.error('partial badge load failed', result.partialError.prefix, result.partialError.error);
+            }
             if (result.error) console.error('load ' + name + ' failed', result.error);
         } catch (err) {
+            if (epoch !== sessionEpoch) return;
             loadError[name] = err;
             rows[name] = [];
             console.error('load ' + name + ' threw', err);
         }
     }
-
-    // The cards on screen, and the key they were painted from. A render that
-    // would produce the same cards leaves them alone.
-    let paintedKey = null;
 
     // Which rows match, and what the count says. Split out from the painting
     // because the two answer at different speeds: the count follows every
@@ -339,11 +384,16 @@
                     if (isDeleted) return false;
                     if (status && (row.status || 'pending') !== status) return false;
                 }
+                if (!query) return true;
+                return source.searchKeys.some((key) =>
+                    String(row[key] || '').toLowerCase().includes(query)
+                );
             }
-            if (view === 'badges' && badgeRole && row.role !== badgeRole) return false;
+            const meta = resolveBadgeMeta(row);
+            if (badgeRole && meta.role !== badgeRole) return false;
             if (!query) return true;
-            return source.searchKeys.some((key) =>
-                String(row[key] || '').toLowerCase().includes(query)
+            return [meta.name, meta.role, row.path].some((val) =>
+                String(val || '').toLowerCase().includes(query)
             );
         });
 
@@ -363,9 +413,13 @@
         // left untouched. The separators are control characters, which cannot
         // occur in the data, so two different lists cannot share a key.
         const key = view + '|' + (loadError[dataKey] ? 'error' : 'ok') + '|' +
-            visible.map((row) =>
-                source.cardFields.map((field) => row[field]).join('\u0000')
-            ).join('\u001f');
+            visible.map((row) => {
+                if (view === 'badges') {
+                    const meta = resolveBadgeMeta(row);
+                    return [row.path, row.created_at, meta.name, meta.role, meta.deleted_at].join('\u0000');
+                }
+                return source.cardFields.map((field) => row[field]).join('\u0000');
+            }).join('\u001f');
 
         if (key === paintedKey) return;
         paintedKey = key;
@@ -405,7 +459,7 @@
     // ---- tabs -----------------------------------------------------------
 
     async function setView(next) {
-        if (!VIEWS[next] || next === view) return;
+        if (!authorized || !VIEWS[next] || next === view) return;
         view = next;
 
         for (const tab of tabsEl.querySelectorAll('[data-view]')) {
@@ -420,7 +474,9 @@
         statusFilter.disabled = isBadges;
         if (badgeRoleFilter) badgeRoleFilter.hidden = !isBadges;
         if (isBadges && !badgesLoaded) {
+            const epoch = sessionEpoch;
             await load('badges');
+            if (epoch !== sessionEpoch) return;
         }
         render();
     }
@@ -473,7 +529,9 @@
         if (row.camera_model) meta.appendChild(metaLine('Camera: ' + row.camera_model));
         if (row.created_at) meta.appendChild(timestampLine(row.created_at));
         if (row.photo_path || canEdit) {
-            meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + '.jpg', canEdit ? row : null));
+            const extMatch = (row.photo_path || '').match(/\.(jpe?g|png|webp)$/i);
+            const dlExt = extMatch ? extMatch[0].toLowerCase() : '.jpg';
+            meta.appendChild(buildPhotoControl(row.photo_path, (row.full_name || 'photo') + dlExt, canEdit ? row : null));
         }
 
         const appType = row.application_type || 'delegate';
@@ -667,13 +725,16 @@
         for (const [label, column, val] of fields) {
             const block = document.createElement('div');
             block.className = 'detail-block';
-            const lbl = document.createElement('span');
+            const fieldId = 'adm-ctl-' + (++controlUid);
+            const lbl = document.createElement(canEdit ? 'label' : 'span');
             lbl.className = 'detail-label';
             lbl.textContent = label;
+            if (canEdit) lbl.htmlFor = fieldId;
             block.appendChild(lbl);
 
             if (canEdit) {
                 const ta = document.createElement('textarea');
+                ta.id = fieldId;
                 ta.className = 'detail-textarea';
                 ta.rows = 3;
                 ta.value = val;
@@ -726,7 +787,7 @@
 
     function deletedPill() {
         const pill = document.createElement('span');
-        pill.className = 'pill pill-rejected';
+        pill.className = 'status-pill status-rejected';
         pill.textContent = 'Deleted';
         return pill;
     }
@@ -762,7 +823,11 @@
         const row = document.createElement('div');
         row.className = 'edit-row';
 
+        const fieldId = control.id || ('adm-ctl-' + (++controlUid));
+        control.id = fieldId;
+
         const labelEl = document.createElement('label');
+        labelEl.htmlFor = fieldId;
         labelEl.textContent = label;
 
         control.dataset.previous = initialValue;
@@ -905,40 +970,58 @@
             btn.textContent = 'View photo';
 
             let previewImg = null;
+            let downloadLink = null;
+            let urlExpiresAt = 0;
+
+            const resetPreview = () => {
+                if (previewImg) { previewImg.remove(); previewImg = null; }
+                if (downloadLink) { downloadLink.remove(); downloadLink = null; }
+                urlExpiresAt = 0;
+            };
 
             btn.addEventListener('click', async () => {
-                if (previewImg) {
+                if (previewImg && Date.now() < urlExpiresAt) {
                     previewImg.hidden = !previewImg.hidden;
                     btn.textContent = previewImg.hidden ? 'View photo' : 'Hide photo';
                     return;
                 }
 
+                resetPreview();
                 btn.disabled = true;
                 btn.textContent = 'Loading…';
                 try {
-                    const { data, error } = await client.storage
-                        .from('application-photos')
-                        .createSignedUrl(path, 3600);
+                    const [{ data, error }, { data: viewData, error: viewErr }] = await Promise.all([
+                        client.storage
+                            .from('application-photos')
+                            .createSignedUrl(path, 3600, { download: downloadName || 'photo.jpg' }),
+                        client.storage
+                            .from('application-photos')
+                            .createSignedUrl(path, 3600)
+                    ]);
 
-                    if (error || !data || !data.signedUrl) {
-                        throw error || new Error('No signed URL');
+                    if (viewErr || !viewData || !viewData.signedUrl) {
+                        throw viewErr || new Error('No signed URL');
                     }
 
-                    const downloadLink = document.createElement('a');
+                    downloadLink = document.createElement('a');
                     downloadLink.className = 'photo-download-link';
-                    downloadLink.href = data.signedUrl;
+                    downloadLink.href = (!error && data && data.signedUrl) ? data.signedUrl : viewData.signedUrl;
                     downloadLink.target = '_blank';
                     downloadLink.rel = 'noopener noreferrer';
-                    downloadLink.download = downloadName || 'photo.jpg';
                     downloadLink.textContent = 'Download';
                     row.appendChild(downloadLink);
 
                     previewImg = document.createElement('img');
                     previewImg.className = 'card-photo-preview';
-                    previewImg.src = data.signedUrl;
                     previewImg.alt = downloadName || 'Applicant photo';
+                    previewImg.onerror = () => {
+                        resetPreview();
+                        btn.textContent = 'Photo unavailable (retry)';
+                    };
+                    previewImg.src = viewData.signedUrl;
                     wrap.appendChild(previewImg);
 
+                    urlExpiresAt = Date.now() + 50 * 60 * 1000;
                     btn.textContent = 'Hide photo';
                 } catch (err) {
                     console.error('photo signed url failed', err);
@@ -999,7 +1082,7 @@
                         .eq('id', editableApp.id)
                         .select('id');
                     if (dbErr || !updated || updated.length === 0) {
-                        await client.storage.from('application-photos').remove([newPath]).catch(() => {});
+                        console.warn('uploaded orphan photo because db update failed:', newPath);
                         throw dbErr || new Error('no rows updated');
                     }
 
@@ -1069,15 +1152,20 @@
         const head = document.createElement('div');
         head.className = 'card-head';
 
-        const app = rows.applications.find((a) => a.photo_path === item.path);
-        const displayName = (app && app.full_name) || item.name;
-        const displayRole = (app && app.application_type) || item.role;
+        const metaInfo = resolveBadgeMeta(item);
 
         const name = document.createElement('div');
         name.className = 'card-name';
-        name.textContent = displayName;
+        name.textContent = metaInfo.name;
 
-        head.append(name, typePill(displayRole));
+        if (metaInfo.deleted_at) {
+            const delPills = document.createElement('div');
+            delPills.className = 'card-pills';
+            delPills.append(typePill(metaInfo.role), deletedPill());
+            head.append(name, delPills);
+        } else {
+            head.append(name, typePill(metaInfo.role));
+        }
 
         const meta = document.createElement('div');
         meta.className = 'card-meta';
@@ -1127,7 +1215,12 @@
         // Compared as strings: a number field arrives as a number while its
         // dataset copy is always a string, and 8 !== "8" would re-save an
         // unchanged value every time the field lost focus.
-        if (String(value ?? '') === String(previous ?? '')) return;
+        if (String(value ?? '') === String(previous ?? '')) {
+            if (control.type !== 'checkbox' && 'value' in control) {
+                control.value = value ?? '';
+            }
+            return;
+        }
 
         function revertControl() {
             if (control.type === 'checkbox') {
@@ -1173,13 +1266,14 @@
     // Typing in the search box matches against every row, and matching has to
     // be immediate for the count to feel live. The cards are the expensive
     // half, so they follow a short pause instead of every keystroke.
-    let searchTimer = null;
 
     function csvEscape(value) {
         if (value == null) return '';
         let str = String(value);
-        // Prevent Excel/Sheets formula injection while preserving normal phone numbers like +90...
-        if (/^[=@\t\r]/.test(str) || (/^[+-]/.test(str) && !/^[+-]?\d[\d\s()-]*$/.test(str))) {
+        // Prevent Excel/Sheets formula injection (including after leading whitespace/newlines)
+        // while keeping genuine phone numbers like +90 555 000 00 00 readable.
+        const isSafePhone = /^\+\d[\d ]{6,20}$/.test(str);
+        if (/^[\s\u0000-\u001f]*[=+\-@]/.test(str) && !isSafePhone) {
             str = "'" + str;
         }
         return /[",\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
@@ -1189,14 +1283,27 @@
         const visible = match();
         if (!visible.length) return;
 
+        const rowsToExport = view === 'badges'
+            ? visible.map((item) => {
+                const metaInfo = resolveBadgeMeta(item);
+                return {
+                    name: metaInfo.name,
+                    role: metaInfo.role,
+                    path: item.path,
+                    created_at: item.created_at,
+                    deleted_at: metaInfo.deleted_at
+                };
+            })
+            : visible;
+
         const keySet = new Set();
-        for (const row of visible) {
+        for (const row of rowsToExport) {
             for (const key of Object.keys(row)) keySet.add(key);
         }
         const headers = Array.from(keySet);
         const lines = [
             headers.map(csvEscape).join(','),
-            ...visible.map((row) => headers.map((h) => csvEscape(row[h])).join(','))
+            ...rowsToExport.map((row) => headers.map((h) => csvEscape(row[h])).join(','))
         ];
 
         const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });

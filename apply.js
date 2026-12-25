@@ -133,9 +133,9 @@
 
     // Column name -> input id. Keep stable; these are the columns.
     const PERSON_FIELDS = {
-        email: 'f-email',
         full_name: 'f-name',
         birth_date: 'f-birth-date',
+        email: 'f-email',
         phone: 'f-phone',
         tc_number: 'f-tc',
         school_grade: 'f-school',
@@ -230,6 +230,17 @@
 
     let client;
 
+    let initFailed = false;
+    let doneKind = null;
+
+    function showInitError() {
+        const msg = isTr()
+            ? 'Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.'
+            : 'Could not connect. Please refresh the page and try again.';
+        fail(msg, personStatus);
+        fail(msg, groupStatus);
+    }
+
     try {
         const { url, publishableKey } = window.YKMUN_CONFIG;
         // A storage adapter that never yields anything, which pins this client to the
@@ -259,11 +270,8 @@
     } catch (err) {
         // Almost always the CDN script failing to load, which a real visitor on
         // a flaky connection can hit. Say so rather than failing on submit.
-        const msg = isTr()
-            ? 'Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.'
-            : 'Could not connect. Please refresh the page and try again.';
-        fail(msg, personStatus);
-        fail(msg, groupStatus);
+        initFailed = true;
+        showInitError();
         disable();
         console.error('supabase client init failed', err);
     }
@@ -389,8 +397,12 @@
 
         clearErrors(personForm);
         clearErrors(groupForm);
-        setStatus(personStatus, '');
-        setStatus(groupStatus, '');
+        if (initFailed) {
+            showInitError();
+        } else {
+            setStatus(personStatus, '');
+            setStatus(groupStatus, '');
+        }
         for (const update of charCounters) update();
 
         const url = new URL(location.href);
@@ -604,6 +616,13 @@
         return row;
     }
 
+    function setFieldError(id, message) {
+        const el = document.getElementById(id);
+        const err = document.querySelector(`[data-err-for="${id}"]`);
+        if (err) err.textContent = message || '';
+        if (el) el.classList.toggle('is-invalid', Boolean(message));
+    }
+
     function validateRosterFile(file) {
         if (!file) return '';
         if (!ROSTER_EXT_RE.test(file.name || '')) {
@@ -695,14 +714,9 @@
                 payload.roster_path = path;
             }
 
-            let { error } = await client
+            const { error } = await client
                 .from(table)
                 .insert(payload);
-
-            if (error && error.code === 'PGRST204' && (payload.photo_path || payload.roster_path)) {
-                const { photo_path: _omitPhoto, roster_path: _omitRoster, ...fallback } = payload;
-                ({ error } = await client.from(table).insert(fallback));
-            }
 
             if (error) {
                 // 23505 is the unique violation on email: the same address has
@@ -727,6 +741,7 @@
             }
 
             clearErrors(form);
+            doneKind = table === 'delegations' ? 'group' : 'person';
             showDone(payload, doneTitleText, exportedPhoto ? exportedPhoto.dataUrl : null);
 
         } catch (err) {
@@ -762,7 +777,17 @@
         payload.consent_at = new Date().toISOString();
         payload.consent_version = CONSENT_VERSION;
 
-        const exportedPhoto = await photoEditorCtrl.exportCompositedPhoto();
+        let exportedPhoto = null;
+        try {
+            exportedPhoto = await photoEditorCtrl.exportCompositedPhoto();
+        } catch (err) {
+            console.error('photo export failed', err);
+            fail(isTr()
+                ? 'Fotoğraf hazırlanamadı. Lütfen tekrar deneyin.'
+                : 'Could not prepare photo. Please try again.', personStatus);
+            personButton.disabled = false;
+            return;
+        }
         await send(personForm, 'applications', payload, personButton, personStatus,
             isTr() ? 'Başvuru alındı' : 'Application submitted', exportedPhoto);
     });
@@ -791,11 +816,17 @@
     // Language toggle updates on apply page
     window.addEventListener('ykmun:lang', () => {
         photoEditorCtrl.syncLang();
+        if (initFailed) showInitError();
         if (role) {
             formTitle.textContent = t(role.title);
             renderFormNote(role);
             personButton.textContent = t(role.button);
             groupButton.textContent = t(role.button);
+        }
+        if (doneKind && doneTitle) {
+            doneTitle.textContent = doneKind === 'group'
+                ? (isTr() ? 'Delegasyon kaydedildi' : 'Delegation submitted')
+                : (isTr() ? 'Başvuru alındı' : 'Application submitted');
         }
     });
 

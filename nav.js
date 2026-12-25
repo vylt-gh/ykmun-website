@@ -104,6 +104,9 @@
     const drawer = document.createElement('div');
     drawer.className = 'nav-drawer';
     drawer.id = 'nav-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', I18N[currentLang].menuAria);
     drawer.hidden = true;
 
     const nav = document.createElement('nav');
@@ -127,6 +130,7 @@
     drawerEn.type = 'button';
     drawerEn.className = 'drawer-lang-btn' + (currentLang === 'en' ? ' is-active' : '');
     drawerEn.dataset.lang = 'en';
+    drawerEn.setAttribute('aria-pressed', String(currentLang === 'en'));
     drawerEn.textContent = 'English';
 
     const drawerSep = document.createElement('span');
@@ -138,6 +142,7 @@
     drawerTr.type = 'button';
     drawerTr.className = 'drawer-lang-btn' + (currentLang === 'tr' ? ' is-active' : '');
     drawerTr.dataset.lang = 'tr';
+    drawerTr.setAttribute('aria-pressed', String(currentLang === 'tr'));
     drawerTr.textContent = 'Türkçe';
 
     drawerLang.append(drawerEn, drawerSep, drawerTr);
@@ -147,8 +152,12 @@
 
     let lastFocused = null;
 
+    function isVisible(el) {
+        return Boolean(el && el.isConnected && el.getClientRects().length > 0);
+    }
+
     function setOpen(open) {
-        if (open) {
+        if (open && drawer.hidden) {
             lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }
         drawer.hidden = !open;
@@ -156,9 +165,14 @@
         document.body.classList.toggle('nav-open', open);
         if (open) {
             if (navAnchors[0]) navAnchors[0].focus();
-        } else if (lastFocused && lastFocused.isConnected) {
+        } else if (isVisible(lastFocused)) {
             lastFocused.focus();
             lastFocused = null;
+        } else if (lastFocused) {
+            lastFocused = null;
+            if (isVisible(topNavAnchors[0])) {
+                topNavAnchors[0].focus();
+            }
         }
     }
 
@@ -181,11 +195,14 @@
             return;
         }
         if (event.key === 'Tab') {
-            const focusables = [...navAnchors, drawerEn, drawerTr].filter((el) => el.offsetParent !== null);
+            const focusables = [toggle, ...navAnchors, drawerEn, drawerTr].filter(isVisible);
             if (!focusables.length) return;
             const first = focusables[0];
             const last = focusables[focusables.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
+            if (!focusables.includes(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            } else if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
                 last.focus();
             } else if (!event.shiftKey && document.activeElement === last) {
@@ -280,11 +297,14 @@
         const loc = typeof window !== 'undefined' && window.location ? window.location.pathname : '';
         if (userInitiated && (loc.includes('kvkk') || document.querySelector('.form.legal'))) {
             if (typeof window !== 'undefined' && window.scrollTo) {
+                const behavior = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+                    ? 'auto'
+                    : 'smooth';
                 if (isTr) {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({ top: 0, behavior });
                 } else {
                     const enSection = document.querySelector('.lang-title') || document.querySelector('[lang="en"]');
-                    if (enSection && enSection.scrollIntoView) enSection.scrollIntoView({ behavior: 'smooth' });
+                    if (enSection && enSection.scrollIntoView) enSection.scrollIntoView({ behavior });
                 }
             }
         }
@@ -302,9 +322,12 @@
         trOpt.classList.toggle('is-active', lang === 'tr');
         langToggle.setAttribute('aria-label', I18N[lang].langAria);
         toggle.setAttribute('aria-label', I18N[lang].menuAria);
+        drawer.setAttribute('aria-label', I18N[lang].menuAria);
 
         drawerEn.classList.toggle('is-active', lang === 'en');
+        drawerEn.setAttribute('aria-pressed', String(lang === 'en'));
         drawerTr.classList.toggle('is-active', lang === 'tr');
+        drawerTr.setAttribute('aria-pressed', String(lang === 'tr'));
 
         for (let i = 0; i < navAnchors.length; i++) {
             const label = I18N[lang].nav[i].label;
@@ -375,12 +398,12 @@
                 return;
             }
 
+            const startHeight = dept.offsetHeight;
+
             if (dept._anim) {
                 dept._anim.cancel();
                 dept._anim = null;
             }
-
-            const startHeight = dept.offsetHeight;
 
             if (shouldOpen) {
                 dept.classList.remove('is-closing');
@@ -389,32 +412,35 @@
                 const endHeight = dept.offsetHeight;
                 updateToggleAll();
 
-                dept._anim = dept.animate(
+                const anim = dept.animate(
                     { height: [startHeight + 'px', endHeight + 'px'] },
                     { duration: 280, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
                 );
-                dept._anim.onfinish = () => {
+                dept._anim = anim;
+                const finishOpen = () => {
+                    if (dept._anim !== anim) return;
                     dept._anim = null;
                     dept.style.height = '';
                     dept.style.overflow = '';
                 };
-                dept._anim.oncancel = () => {
-                    dept._anim = null;
-                    dept.style.height = '';
-                    dept.style.overflow = '';
-                };
+                anim.onfinish = finishOpen;
+                anim.oncancel = finishOpen;
             } else {
                 if (!dept.open) return;
                 dept.classList.add('is-closing');
                 dept.style.overflow = 'hidden';
-                const endHeight = summary.offsetHeight;
+                const cs = window.getComputedStyle(dept);
+                const borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+                const endHeight = summary.offsetHeight + borderY;
                 updateToggleAll();
 
-                dept._anim = dept.animate(
+                const anim = dept.animate(
                     { height: [startHeight + 'px', endHeight + 'px'] },
                     { duration: 240, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
                 );
-                dept._anim.onfinish = () => {
+                dept._anim = anim;
+                anim.onfinish = () => {
+                    if (dept._anim !== anim) return;
                     dept._anim = null;
                     dept.open = false;
                     dept.classList.remove('is-closing');
@@ -422,7 +448,8 @@
                     dept.style.overflow = '';
                     updateToggleAll();
                 };
-                dept._anim.oncancel = () => {
+                anim.oncancel = () => {
+                    if (dept._anim !== anim) return;
                     dept._anim = null;
                     dept.classList.remove('is-closing');
                     dept.style.height = '';
@@ -460,10 +487,16 @@
             try {
                 const target = document.querySelector(window.location.hash);
                 if (target && target.matches('details.dept')) {
+                    if (target._anim) {
+                        target._anim.cancel();
+                        target._anim = null;
+                        target.style.height = '';
+                        target.style.overflow = '';
+                    }
                     target.open = true;
                     target.classList.remove('is-closing');
                     updateToggleAll();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'nearest' });
                 }
             } catch (_) {}
         }

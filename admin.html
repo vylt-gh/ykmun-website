@@ -51,8 +51,8 @@
     </nav>
 
     <div class="toolbar">
-        <input type="search" id="search" placeholder="Search name, email, phone, T.C. no...">
-        <select id="status-filter">
+        <input type="search" id="search" aria-label="Search entries" placeholder="Search name, email, phone, T.C. no...">
+        <select id="status-filter" aria-label="Filter by status">
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
             <option value="accepted">Accepted</option>
@@ -72,6 +72,7 @@
             <option value="security">Security</option>
             <option value="entertainment">Entertainment</option>
             <option value="executive">Executive</option>
+            <option value="photo">Unlinked photo</option>
         </select>
         <span class="count" id="count">0 applications</span>
     </div>

@@ -42,6 +42,8 @@
     let height = 0;
     let dpr = 1;
 
+    let pointerBound = false;
+
     init();
 
     function init() {
@@ -51,7 +53,7 @@
         // getImageData throw, so the starfield would never appear when the page is
         // opened straight from disk.
         const data = window.STAR_FIELD;
-        if (!data || !data.stars.length) {
+        if (!data || !Array.isArray(data.stars) || !data.stars.length) {
             console.warn('starfield unavailable, gradient background only');
             return;
         }
@@ -66,6 +68,7 @@
             y: 0,
             vx: 0,
             vy: 0,
+            initialized: false,
             r: Math.min(
                 CONFIG.maxRadius,
                 Math.max(CONFIG.minRadius, span * 0.5 * CONFIG.radiusGain)
@@ -74,32 +77,41 @@
         }));
 
         sprite = buildSprite(CONFIG.spriteSize);
+        if (!sprite) {
+            console.warn('starfield sprite unavailable, gradient background only');
+            return;
+        }
         resize();
         window.addEventListener('resize', resize);
         syncPointerListeners();
         document.addEventListener('visibilitychange', onVisibilityChange);
-        reduced.addEventListener('change', render);
-        finePointer.addEventListener('change', () => {
+        const onMediaChange = (mq, fn) => {
+            if (mq.addEventListener) mq.addEventListener('change', fn);
+            else if (mq.addListener) mq.addListener(fn);
+        };
+        onMediaChange(reduced, () => {
+            if (reduced.matches) onPointerLeave();
+            render();
+        });
+        onMediaChange(finePointer, () => {
             syncPointerListeners();
             render();
         });
         render();
     }
 
-    let pointerBound = false;
-
     function syncPointerListeners() {
         const shouldBind = finePointer.matches;
         if (shouldBind && !pointerBound) {
             window.addEventListener('pointermove', onPointerMove, { passive: true });
             window.addEventListener('pointerdown', onPointerMove, { passive: true });
-            window.addEventListener('pointerleave', onPointerLeave);
+            document.documentElement.addEventListener('pointerleave', onPointerLeave);
             window.addEventListener('blur', onPointerLeave);
             pointerBound = true;
         } else if (!shouldBind && pointerBound) {
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerdown', onPointerMove);
-            window.removeEventListener('pointerleave', onPointerLeave);
+            document.documentElement.removeEventListener('pointerleave', onPointerLeave);
             window.removeEventListener('blur', onPointerLeave);
             onPointerLeave();
             pointerBound = false;
@@ -112,6 +124,7 @@
         out.width = size;
         out.height = size;
         const c = out.getContext('2d');
+        if (!c) return null;
         const glow = c.createRadialGradient(half, half, 0, half, half, half);
         glow.addColorStop(0, 'rgba(255,255,255,1)');
         glow.addColorStop(0.2, 'rgba(255,255,255,0.62)');
@@ -142,11 +155,19 @@
             const ox = (width - source.w * scale) / 2;
             const oy = (height - source.h * scale) / 2;
             for (const star of stars) {
+                const oldHx = star.hx;
+                const oldHy = star.hy;
                 star.hx = star.ix * scale + ox;
                 star.hy = star.iy * scale + oy;
-                if (!star.x) {
+                if (!star.initialized || (!pointer.active && !frame)) {
                     star.x = star.hx;
                     star.y = star.hy;
+                    star.vx = 0;
+                    star.vy = 0;
+                    star.initialized = true;
+                } else {
+                    star.x += star.hx - oldHx;
+                    star.y += star.hy - oldHy;
                 }
             }
         }
@@ -154,6 +175,7 @@
     }
 
     function onPointerMove(event) {
+        if (reduced.matches) return;
         const x = event.clientX;
         const y = event.clientY;
         if (pointer.active) {
@@ -193,7 +215,7 @@
     }
 
     function tick(now) {
-        const dt = Math.min((now - last) / 1000, 1 / 30);
+        const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30));
         last = now;
 
         const settling = step(dt);

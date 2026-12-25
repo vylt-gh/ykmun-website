@@ -21,6 +21,16 @@
 
     let client;
 
+    let initFailed = false;
+
+    function showInitError() {
+        if (!statusEl) return;
+        statusEl.textContent = isTr()
+            ? 'Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.'
+            : 'Could not connect. Please refresh the page and try again.';
+        statusEl.className = 'status status-error';
+    }
+
     try {
         const { url, publishableKey } = window.YKMUN_CONFIG;
         const ANON_STORAGE = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -34,12 +44,8 @@
             }
         });
     } catch (err) {
-        if (statusEl) {
-            statusEl.textContent = isTr()
-                ? 'Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.'
-                : 'Could not connect. Please refresh the page and try again.';
-            statusEl.className = 'status status-error';
-        }
+        initFailed = true;
+        showInitError();
         if (submitBtn) submitBtn.disabled = true;
         console.error('supabase client init failed', err);
     }
@@ -48,6 +54,7 @@
 
     window.addEventListener('ykmun:lang', () => {
         photoEditorCtrl.syncLang();
+        if (initFailed) showInitError();
     });
 
     function toAsciiSlug(str) {

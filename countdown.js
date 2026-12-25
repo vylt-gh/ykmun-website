@@ -1,9 +1,11 @@
 (() => {
     'use strict';
 
-    // The MUN opens on this date, at 09:00 local time. Change this one line to
-    // move the countdown; everything else derives from it.
-    const TARGET = new Date(2027, 0, 15, 9, 0, 0);
+    // The MUN opens on this date in Istanbul time (UTC+3). Change this one
+    // line to move the countdown; everything else derives from it.
+    const TARGET_ISO = '2027-01-15T09:00:00+03:00';
+    const TARGET_MS = Date.parse(TARGET_ISO);
+    const TR_OFFSET_MS = 3 * 3600000;
     const DAY_MS = 86400000;
 
     const slots = Array.from(document.querySelectorAll('.window'));
@@ -14,21 +16,24 @@
     let lastLang = '';
     let timerId = null;
 
-    function midnight(date) {
-        return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    function trMidnight(ms) {
+        const shifted = ms + TR_OFFSET_MS;
+        return Math.floor(shifted / DAY_MS) * DAY_MS;
     }
 
-    function daysLeft(now) {
-        // Calendar days between today and the opening day, so the figure steps
-        // over at local midnight rather than drifting by 24h blocks (DST).
-        return Math.round((midnight(TARGET) - midnight(now)) / DAY_MS);
+    function daysLeft(nowMs) {
+        if (nowMs >= TARGET_MS) return 0;
+        // Calendar days between today (Istanbul time) and opening day (Istanbul time).
+        const diff = Math.round((trMidnight(TARGET_MS) - trMidnight(nowMs)) / DAY_MS);
+        return Math.max(1, diff);
     }
 
     function render(now) {
-        const days = daysLeft(now);
+        const nowMs = now.getTime();
+        const days = daysLeft(nowMs);
         const isTr = (document.documentElement.lang || '').startsWith('tr');
 
-        if (days <= 0) {
+        if (nowMs >= TARGET_MS) {
             slots.forEach((slot) => {
                 slot.textContent = '0';
             });
@@ -40,14 +45,12 @@
             return false;
         }
 
-        const text = String(days);
+        const displayDays = Math.min(999, days);
+        const text = String(displayDays);
         if (text === lastText && lastLang === isTr) return true;
         lastText = text;
         lastLang = isTr;
 
-        // The plate has three painted cards, so the day count is zero-padded to
-        // three digits. A count above 999 would overflow the windows and needs
-        // revisiting then, not now.
         const padded = text.padStart(3, '0');
         slots.forEach((slot, i) => {
             slot.textContent = padded[i];

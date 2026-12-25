@@ -42,6 +42,15 @@
         const cropAspect = 1;
         let cropRect = { x: 0, y: 0, w: 0, h: 0 };
         let cropDrag = null;
+        let photoLoadToken = 0;
+        let resetPointerState = () => {};
+        const customStickerUrls = new Set();
+
+        window.addEventListener('pagehide', (event) => {
+            if (event.persisted) return;
+            for (const url of customStickerUrls) URL.revokeObjectURL(url);
+            customStickerUrls.clear();
+        });
 
         function setPhotoError(msg) {
             if (photoErr) photoErr.textContent = msg || '';
@@ -88,8 +97,8 @@
                     ctx.lineWidth = Math.max(4, fontSize * 0.14);
                     ctx.strokeStyle = 'rgba(0, 12, 36, 0.88)';
                     ctx.strokeText(item.def.text, 0, 0);
-                    ctx.fillStyle = item.def.color || '#f2ece0';
                 }
+                ctx.fillStyle = item.def.color || '#f2ece0';
                 ctx.fillText(item.def.text, 0, 0);
             }
 
@@ -232,7 +241,13 @@
         }
 
         function makeTextSticker(text, color) {
-            const emojiOnly = /^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(text);
+            const withoutKeycaps = text.replace(/[0-9#*]\ufe0f?\u20e3/gu, '');
+            const hasEmoji = /\p{Extended_Pictographic}/u.test(text)
+                || /[0-9#*]\ufe0f?\u20e3/u.test(text)
+                || /\p{Regional_Indicator}{2}/u.test(text);
+            const emojiOnly = hasEmoji
+                && !/[0-9#*]/u.test(withoutKeycaps)
+                && /^[\p{Extended_Pictographic}\p{Emoji_Component}\p{Regional_Indicator}\u200d\ufe0f\u20e3\s]+$/u.test(text);
             let baseW = Math.max(80, text.length * 32 + 24);
             const baseH = emojiOnly ? 100 : 66;
             if (photoCtx) {
@@ -328,6 +343,7 @@
             const objectUrl = URL.createObjectURL(file);
             const img = new Image();
             img.onload = () => {
+                customStickerUrls.add(objectUrl);
                 const natW = img.naturalWidth || img.width || 190;
                 const natH = img.naturalHeight || img.height || 190;
                 const scale = 190 / Math.max(natW, natH);
@@ -566,15 +582,23 @@
             });
         }
         if (photoCropApplyBtn) photoCropApplyBtn.addEventListener('click', applyCrop);
-        if (photoCropCancelBtn) photoCropCancelBtn.addEventListener('click', exitCropMode);
+        if (photoCropCancelBtn) {
+            photoCropCancelBtn.addEventListener('click', () => {
+                if (cropMandatory) return;
+                exitCropMode();
+            });
+        }
 
         function loadPhotoFile(file) {
             if (!validateImageFile(file, photoInput)) return;
 
+            const token = ++photoLoadToken;
             const objectUrl = URL.createObjectURL(file);
             const img = new Image();
             img.onload = () => {
                 URL.revokeObjectURL(objectUrl);
+                if (token !== photoLoadToken) return;
+                resetPointerState();
                 let w = img.naturalWidth || img.width;
                 let h = img.naturalHeight || img.height;
                 if (w > MAX_CANVAS_DIM || h > MAX_CANVAS_DIM) {
@@ -598,6 +622,7 @@
             };
             img.onerror = () => {
                 URL.revokeObjectURL(objectUrl);
+                if (token !== photoLoadToken) return;
                 if (photoInput) photoInput.value = '';
                 setPhotoError(isTr()
                     ? 'Bu görsel tarayıcınızda açılamadı. Lütfen JPG veya PNG deneyin.'
@@ -607,6 +632,8 @@
         }
 
         function clearPhoto() {
+            photoLoadToken++;
+            resetPointerState();
             loadedPhoto = null;
             placedStickers = [];
             selectedStickerId = null;
@@ -854,8 +881,17 @@
                     photoCanvas.classList.remove('is-dragging');
                 }
             };
+            resetPointerState = () => {
+                activePointers.clear();
+                dragState = null;
+                pinchState = null;
+                cropDrag = null;
+                pendingDeselect = false;
+                photoCanvas.classList.remove('is-dragging');
+            };
             photoCanvas.addEventListener('pointerup', endPointer);
             photoCanvas.addEventListener('pointercancel', endPointer);
+            photoCanvas.addEventListener('lostpointercapture', endPointer);
         }
 
         if (stickerSizeInput) {
@@ -912,6 +948,12 @@
             exportCompositedPhoto,
             syncLang: () => {
                 if (resetRemoveConfirm) resetRemoveConfirm();
+                const uploadBtn = stickerTray && stickerTray.querySelector('.sticker-chip--upload');
+                if (uploadBtn) {
+                    const label = isTr() ? 'Özel görsel çıkartma yükle' : 'Upload custom image sticker';
+                    uploadBtn.title = label;
+                    uploadBtn.setAttribute('aria-label', label);
+                }
             }
         };
     }

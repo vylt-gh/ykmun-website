@@ -88,6 +88,10 @@
     transition: border-color 140ms ease, background 140ms ease;
 }
 
+.photo-btn[hidden] {
+    display: none;
+}
+
 .photo-btn.is-active {
     border-color: rgba(122, 226, 208, 0.9);
     background: rgba(122, 226, 208, 0.24);
@@ -219,6 +223,10 @@
     gap: 0.55em;
 }
 
+.sticker-tray-wrap[hidden] {
+    display: none;
+}
+
 .sticker-tray-label {
     font-size: 0.85em;
     letter-spacing: 0.04em;
@@ -318,6 +326,12 @@
     border-radius: 10px;
     border: 1px solid rgba(215, 255, 250, 0.3);
     object-fit: contain;
+}
+
+@media (max-width: 40rem) {
+    .sticker-text-bar input[type="text"] {
+        font-size: 16px;
+    }
 }
 
 @media (max-width: 560px) {

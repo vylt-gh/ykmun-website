@@ -149,8 +149,9 @@ h1, h2, h3, h4 {
 
        --plate-cap-h must be defined in this same block, not on .counter — it is
        used here, and a custom property cannot read one from a descendant. */
-    --plate-cap-h: calc(
-        (100dvh - var(--focus-y) * 100dvh - var(--cta-clear)) / var(--body)
+    --plate-cap-h: max(
+        0px,
+        calc((100dvh - var(--focus-y) * 100dvh - var(--cta-clear)) / var(--body))
     );
     --plate-w: min(
         calc(100vw - 2 * var(--plate-gutter)),
@@ -566,6 +567,7 @@ h1, h2, h3, h4 {
 #letter.page {
     padding-top: clamp(48px, 10vmin, 88px);
     padding-bottom: clamp(12px, 3vmin, 28px);
+    scroll-margin-top: 4rem;
 }
 
 .letter-card {
@@ -634,8 +636,10 @@ h1, h2, h3, h4 {
 }
 
 #committees.page,
-#team.page {
+#team.page,
+#faq.page {
     padding-top: clamp(48px, 10vmin, 88px);
+    scroll-margin-top: 4rem;
 }
 
 #committees.page {
@@ -653,7 +657,7 @@ h1, h2, h3, h4 {
     position: relative;
     overflow: hidden;
     border-radius: 14px;
-    aspect-ratio: 3 / 4;
+    min-height: 360px;
     border: 1px solid rgba(242, 236, 224, 0.16);
     background: #020c22;
     box-shadow: 0 14px 32px rgba(0, 8, 24, 0.45);
@@ -817,14 +821,25 @@ h1, h2, h3, h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .committee-dot {
+    .committee-card,
+    .committee-card img,
+    .committee-dot,
+    .meta-card--link,
+    .meta-card-link-icon {
         transition: none;
+    }
+
+    .committee-card:hover,
+    .committee-card:hover img,
+    .meta-card--link:hover,
+    .meta-card--link:hover .meta-card-link-icon {
+        transform: none;
     }
 }
 
 .committee-card--wide {
     grid-column: 1 / -1;
-    aspect-ratio: 16 / 7;
+    min-height: 320px;
 }
 
 .committee-card--wide .committee-overlay {
@@ -837,13 +852,9 @@ h1, h2, h3, h4 {
     gap: 0.7em 2.2em;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
     .committees-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .committee-card--wide {
-        aspect-ratio: 16 / 9;
     }
 }
 
@@ -851,15 +862,11 @@ h1, h2, h3, h4 {
     .committees-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .committee-card {
-        aspect-ratio: auto;
-        min-height: 360px;
-    }
-
-    .committee-card--wide {
-        aspect-ratio: auto;
-        min-height: 320px;
+@media (max-height: 640px) {
+    .stage {
+        --cta-clear: clamp(164px, 28vmin, 210px);
     }
 }
 

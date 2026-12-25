@@ -99,13 +99,15 @@
 
     async function getSession() {
         const supabaseClient = await getClient();
-        const { data } = await supabaseClient.auth.getSession();
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
         return data.session || null;
     }
 
     async function signOut() {
         const supabaseClient = await getClient();
-        await supabaseClient.auth.signOut();
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
     }
 
     function roleLabel(session) {
@@ -264,8 +266,8 @@
                     return;
                 }
 
-                teardown();
                 if (onSuccess) await onSuccess(account);
+                teardown();
             } catch (err) {
                 console.error('sign-in failed', err);
                 error.textContent = describe(err);
