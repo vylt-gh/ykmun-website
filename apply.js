@@ -202,6 +202,7 @@
         if (!select) continue;
         for (const name of COMMITTEES) {
             const option = document.createElement('option');
+            option.value = name;
             option.textContent = name;
             select.appendChild(option);
         }
